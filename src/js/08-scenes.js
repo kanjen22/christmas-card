@@ -2,6 +2,8 @@
 let texts=[];const text=(s,x,y,sz,col,o={})=>texts.push([s,x,y,sz,col,o]);
 function clouds(p){if(p<=0)return;for(let i=0;i<34;i++){const side=i%2?1:-1,y=hash(i)*H,r=26+hash(i+2)*24,X=W/2+side*mix(W*.5+70,hash(i+4)*W*.5,ease(p));disc(B,X+2,y+4,Math.round(r),'#cfe3f2');disc(B,X,y,Math.round(r),'#ffffff')}if(p>=1)R(B,0,0,W,H,'#ffffff')}
 function bubble(x,y,s){R(B,x-6,y-14,13,12,'#fff');R(B,x-5,y-15,11,14,'#fff');R(B,x-1,y-2,3,3,'#fff');text(s,x+.5,y-4.5,11,'#d8433b',{c:1})}
+const barks=()=>!isReply()&&(card.pet=='dog'||card.pet=='hound');
+function woof(x,y,t){const w=card.lang=='zh'?26:32,j=Math.floor(t*12)%2;R(B,x-w/2,y-15-j,w,13,'#1b1420');R(B,x-w/2+1,y-14-j,w-2,11,'#fff');R(B,x-w/2+2,y-3-j,5,3,'#1b1420');R(B,x-w/2+3,y-4-j,3,3,'#fff');text(L('WOOF!','汪汪！'),x,y-4.8-j,12,'#d8433b',{c:1})}
 function heart(x,y,c='#ff5a6e'){R(B,x-3,y-2,3,3,c);R(B,x+1,y-2,3,3,c);R(B,x-3,y,7,2,c);R(B,x-2,y+2,5,1,c);R(B,x-1,y+3,3,1,c);R(B,x,y+4,1,1,c)}
 function zoomAt(z,k,x,y){B.translate(mix(x,W/2,k),mix(y,H/2,k));B.scale(z,z);B.translate(-x,-y)}
 const bedroom={dur:27,rate:t=>t<4.6?1.12:t<11.5?1.75:1.38,lines:()=>[[0,isReply()?L(`Christmas in ${M.from}. There's a letter to write back.`,`${M.from}的聖誕節。該回信了。`):L(`Christmas Eve ${M.loc?"near":"in"} Seattle. Snow on the Space Needle, a fire in the bedroom.`,`西雅圖${M.loc?'近郊':''}的平安夜。窗外的太空針塔下著雪，房間裡爐火正暖。`)],[4.6,L(`${writer()} ${/ & |＆| and /i.test(writer())?'are':'is'} writing a letter to ${card.name}.`,`${writer()}正在寫信給${card.name}。`)],[11.5,L("Signed and sealed. Now, who delivers on Christmas Eve?","簽好名，封好信。不過平安夜，誰來送信呢？")],[17,L("Right on time.","來得正是時候。")],[21.5,M.unk?L(`Fly safe! Next stop, ${place()}.`,`一路平安！下一站，${place()}。`):M.km<1?L("Fly safe! It's only a few streets away.","一路平安！就在幾條街外而已。"):L(`Fly safe! ${place()} is ${M.loc?'only ':''}${dist()} away.`,`一路平安！${place()}離這裡${M.loc?'只有':'有'} ${dist()}。`)]],
@@ -68,7 +70,7 @@ const arrive={dur:15,lines:()=>{const d=city()[4].includes('d');const air=card.s
  dove(B,mix(40,138,inn)+(inn<.35?0:0),mix(30,FY+85,inn)+(inn<1?Math.sin(t*6)*2:0),t,{mail:t<5.3,sit:inn>=1,s:mix(.5,1,inn)});
  tree(B,36,164,92,t+2);gift(B,14,170,16,12,'#ffd166','#d8433b');gift(B,48,172,14,15,'#2f8259','#fff3dc');
  const mv=w>0&&w<1;if(card.two)person(B,px+25,172,{...friend('2'),left:1,t:t+.7,walk:mv?t+.2:0,arm:t>9.8?'hold':t>6&&t<8.4?'wave':'down',happy:t>5.9});
- if(!isReply())pet(B,card.pet,px+(card.two?48:26),182,t,mv?t:0);
+ if(!isReply()){const bx=px+(card.two?48:26),bk=barks()&&(t>2.3&&t<2.95||t>3.15&&t<3.8);pet(B,card.pet,bx,182-(bk?Math.abs(Math.sin((t-2.3)*14))*3:0),t,mv?t:0);if(bk)woof(Math.min(bx+2,302),156,t)}
  const op=t>9.6,hs=person(B,px,174,{...F,left:1,t,walk:w>0&&w<1?t:0,arm:t>5.2&&t<5.9?'reach':t>5.9?'hold':'down',arm2:t>5.9?'hold':'down',happy:t>5.9});
  const hy=174-(F.age=='kid'?46:60);
  if(t>2.6&&t<3.8){bubble(px,hy-1,'!');if(card.two)bubble(px+25,172-(card.age2=='kid'?47:61),'!')}

@@ -86,7 +86,8 @@ function buildAll(){const c=city();buildBedroom();const o=origin(),ol=isReply()?
  for(let y=0;y<24;y++){const q=88*Math.sqrt(1-Math.pow((y-12)/12.5,2));R(g,170-q,168+y,q*2,1,y%6<2?'#fff3dc':'#2f7d8c')}
  if(!cabin){R(g,246,60,56,3,'#8c5a3a');[['#5fa8d8',12],['#ffd166',15],['#d8433b',11],['#7dc49a',14],['#fff3dc',12]].forEach(([k,h],i)=>R(g,249+i*5,60-h,4,h,k));disc(g,288,54,5,'#2f8259');R(g,284,54,9,6,'#c9683f');}
  // armchair, or something they love
- if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else if(cabin){ // wood stove and firewood
+ if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else if(cabin){ // wood stove and firewood, with dried lavender hanging beside it
+  R(g,216,46,34,2,'#5b3524');for(const[x,n]of[[224,0],[241,9]]){R(g,x,47,1,7,'#cfae82');for(let i=-3;i<4;i++){const h=20+(i*i%3)*2;line(g,x,56,x+i*1.7,56+h*.55,1,i%2?'#6f8f5a':'#557544');for(let j=0;j<9;j++)R(g,x+i*(1.7+j*.09)-(j%2),56+h*.55+j*1.4,2,2,['#8a6fc9','#a98be0','#6f55ad'][(i+j+n+9)%3])}R(g,x-3,54,7,3,'#d8433b');R(g,x-1,53,3,5,'#a52e33')}
   R(g,264,9,9,90,'#2a2a33');R(g,264,9,2,90,'#4a4a57');R(g,236,152,66,8,'#7b6a62');R(g,236,152,66,2,'#a39086');R(g,242,98,54,50,'#2f2f39');R(g,242,98,54,4,'#4d4d5b');R(g,239,95,60,4,'#1f1f27');R(g,249,108,40,28,'#120d14');R(g,246,105,46,3,'#4d4d5b');R(g,246,136,46,3,'#4d4d5b');R(g,246,148,5,6,'#1f1f27');R(g,287,148,5,6,'#1f1f27');R(g,279,88,10,7,'#5fa8d8');R(g,289,89,3,2,'#5fa8d8');R(g,281,86,6,2,'#3a6f9e');
   for(let a=0;a<4;a++)for(let i=0;i<3-(a>>1);i++){disc(g,303+i*6+(a>>1)*3,162-a*6,3,'#8c5a3a');disc(g,303+i*6+(a>>1)*3,162-a*6,2,'#e0b484');R(g,303+i*6+(a>>1)*3,162-a*6,1,1,'#a8714a')}}else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
  rooms.fr=f;rooms.air=buildAirport();buildMap()}
