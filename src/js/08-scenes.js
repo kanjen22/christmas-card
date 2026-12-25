@@ -6,7 +6,7 @@ const barks=()=>!isReply()&&(card.pet=='dog'||card.pet=='hound');
 function woof(x,y,t){const w=card.lang=='zh'?26:32,j=Math.floor(t*12)%2;R(B,x-w/2,y-15-j,w,13,'#1b1420');R(B,x-w/2+1,y-14-j,w-2,11,'#fff');R(B,x-w/2+2,y-3-j,5,3,'#1b1420');R(B,x-w/2+3,y-4-j,3,3,'#fff');text(L('WOOF!','汪汪！'),x,y-4.8-j,12,'#d8433b',{c:1})}
 function heart(x,y,c='#ff5a6e'){R(B,x-3,y-2,3,3,c);R(B,x+1,y-2,3,3,c);R(B,x-3,y,7,2,c);R(B,x-2,y+2,5,1,c);R(B,x-1,y+3,3,1,c);R(B,x,y+4,1,1,c)}
 function zoomAt(z,k,x,y){B.translate(mix(x,W/2,k),mix(y,H/2,k));B.scale(z,z);B.translate(-x,-y)}
-const bedroom={dur:27,rate:t=>t<4.6?1.12:t<11.5?1.75:1.38,lines:()=>[[0,isReply()?L(`Christmas in ${M.from}. There's a letter to write back.`,`${M.from}的聖誕節。該回信了。`):L(`Christmas Eve ${M.loc?"near":"in"} Seattle. Snow on the Space Needle, a fire in the bedroom.`,`西雅圖${M.loc?'近郊':''}的平安夜。窗外的太空針塔下著雪，房間裡爐火正暖。`)],[4.6,L(`${writer()} ${/ & |＆| and /i.test(writer())?'are':'is'} writing a letter to ${card.name}.`,`${writer()}正在寫信給${card.name}。`)],[11.5,L("Signed and sealed. Now, who delivers on Christmas Eve?","簽好名，封好信。不過平安夜，誰來送信呢？")],[17,L("Right on time.","來得正是時候。")],[21.5,M.unk?L(`Fly safe! Next stop, ${place()}.`,`一路平安！下一站，${place()}。`):M.km<1?L("Fly safe! It's only a few streets away.","一路平安！就在幾條街外而已。"):L(`Fly safe! ${place()} is ${M.loc?'only ':''}${dist()} away.`,`一路平安！${place()}離這裡${M.loc?'只有':'有'} ${dist()}。`)]],
+const bedroom={dur:27,rate:t=>t<4.6?1.12:t<11.5?1.75:1.38,lines:()=>[[0,isReply()?L(`${hol()?'The holidays':'Christmas'} in ${M.from}. There's a letter to write back.`,`${M.from}的聖誕節。該回信了。`):L(`Christmas Eve ${M.loc?"near":"in"} Seattle. Snow on the Space Needle, a fire in the bedroom.`,`西雅圖${M.loc?'近郊':''}的平安夜。窗外的太空針塔下著雪，房間裡爐火正暖。`)],[4.6,L(`${writer()} ${/ & |＆| and /i.test(writer())?'are':'is'} writing a letter to ${card.name}.`,`${writer()}正在寫信給${card.name}。`)],[11.5,L(hol()?"Signed and sealed. Now, who delivers on a holiday?":"Signed and sealed. Now, who delivers on Christmas Eve?","簽好名，封好信。不過平安夜，誰來送信呢？")],[17,L("Right on time.","來得正是時候。")],[21.5,M.unk?L(`Fly safe! Next stop, ${place()}.`,`一路平安！下一站，${place()}。`):M.km<1?L("Fly safe! It's only a few streets away.","一路平安！就在幾條街外而已。"):L(`Fly safe! ${place()} is ${M.loc?'only ':''}${dist()} away.`,`一路平安！${place()}離這裡${M.loc?'只有':'有'} ${dist()}。`)]],
  draw(t){const cam=Math.round(ease(seg(t,.6,4.4))*130);const zoom=1+ease(seg(t,23.6,26.6))*3.2;
  B.save();if(zoom>1){zoomAt(zoom,(zoom-1)/3.2,218-cam,WY+24)}B.translate(-cam,0);
  const open=ease(seg(t,15,16.4));windowBox(B,WX,WY,WW,WH,rooms.home,open,t,rooms.snow);
@@ -58,7 +58,7 @@ const len=()=>{let s=0,o=M.path(0);for(let i=1;i<=30;i++){const q=M.path(i/30);s
 function pin(x,y,c,u){R(B,x-3,y,7,2,'#0005');const Y=y-u;disc(B,x,Y-9,5,'#fff');disc(B,x,Y-9,4,c);R(B,x-1,Y-5,3,5,c);R(B,x-1,Y-10,3,3,'#fff')}
 function lab(s,x,y,side){const w=[...s].reduce((a,c)=>a+(c>'\u2e80'?10.2:4.7),8);let X=side<0?x-w-7:side>0?x+8:x-w/2;const Y=side?y-13:y+4;X=cl(X,2,W-w-2);R(B,X,Y,w,13,'#0c1b2e');text(s,X+w/2,Y+9.8,12,'#fff3dc',{c:1})}
 const FX=70,FY=26;
-const arrive={dur:15,lines:()=>{const d=city()[4].includes('d');const air=card.spot=='airport';return[[.6,air?L(`${place()} Airport, late tonight. One arrival is right on time...`,`${place()}機場，夜深了。有一位旅客準時抵達……`):L(`${place()}, ${d?'Christmas morning':'Christmas Eve'}. A tap at the window...`,`${place()}，${d?'聖誕節早晨':'平安夜'}。窗邊傳來輕輕的敲擊聲……`)],[5.2,card.two?L('"A letter? For us?"','「有信？給我們的嗎？」'):L('"A letter? For me?"','「有信？給我的嗎？」')],[9.6,L(`${card.name} ${card.two?'open':'opens'} it carefully.`,`${card.name}小心翼翼地打開信。`)]]},
+const arrive={dur:15,lines:()=>{const d=city()[4].includes('d');const air=card.spot=='airport';return[[.6,air?L(`${place()} Airport, late tonight. One arrival is right on time...`,`${place()}機場，夜深了。有一位旅客準時抵達……`):L(`${place()}, ${hol()?'the same evening':d?'Christmas morning':'Christmas Eve'}. A tap at the window...`,`${place()}，${d?'聖誕節早晨':'平安夜'}。窗邊傳來輕輕的敲擊聲……`)],[5.2,card.two?L('"A letter? For us?"','「有信？給我們的嗎？」'):L('"A letter? For me?"','「有信？給我的嗎？」')],[9.6,L(`${card.name} ${card.two?'open':'opens'} it carefully.`,`${card.name}小心翼翼地打開信。`)]]},
  draw(t){const F=friend(),day=city()[4].includes('d'),zo=1+ease(seg(t,12.4,14.6))*1.6;
  const w=seg(t,3.2,5);const px=mix(232,168,w);
  B.save();if(zo>1)zoomAt(zo,(zo-1)/1.6,px+(card.two?6:-6),128)
@@ -92,7 +92,8 @@ function buildLand(){const g=FG;for(let x=0;x<W;x++){const y=118+Math.abs(((x*1.
  // snowman
  disc(g,276,178,9,'#ffffff');disc(g,276,164,6,'#ffffff');R(g,280,174,4,9,'#cfe3f2');R(g,271,155,11,3,'#1b1420');R(g,273,149,7,6,'#1b1420');R(g,273,163,1,2,'#1b1420');R(g,277,163,1,2,'#1b1420');R(g,269,165,4,2,'#ff9f43');R(g,270,169,12,3,'#d8433b')}
 // Adds "Dear ..." and "Merry Christmas!" only when the message does not already have its own greeting or wish.
-const letter=()=>{const m=card.msg.trim(),own=/^(dear\b.*|[^\n]{1,30}[:：])\s*(\n|$)/i.test(m),wish=/merry (christmas|xmas)|聖誕|圣诞/i.test(m);return(own?'':L(`Dear ${card.name},`,`親愛的${card.name}：`)+'\n')+m+(wish?'\n\n':'\n\n'+L('Merry Christmas!','聖誕快樂！')+'\n')+card.from};
+const hol=()=>card.hol||card.team; // "Happy Holidays" cards
+const letter=()=>{const m=card.msg.trim(),own=/^(dear\b.*|[^\n]{1,30}[:：])\s*(\n|$)/i.test(m),wish=(hol()?/happy (holiday|new year)|佳節|新年/i:/merry (christmas|xmas)|聖誕|圣诞/i).test(m);return(own?'':L(`Dear ${card.name.replace(/^the /i,'')},`,`親愛的${card.name}：`)+'\n')+m+(wish?'\n\n':'\n\n'+(hol()?L('Happy Holidays!','佳節愉快！'):L('Merry Christmas!','聖誕快樂！'))+'\n')+card.from};
 const finale={dur:1e9,lines:()=>[[0,letter()]],
  draw(t){B.drawImage(finBG,0,0);
  for(let i=0;i<14;i++)if(Math.floor(t*3+i*1.7)%5==0){const x=hash(i+33)*W|0,y=hash(i+44)*80|0;R(B,x-1,y,3,1,'#fff');R(B,x,y-1,1,3,'#fff')}
@@ -106,10 +107,8 @@ const finale={dur:1e9,lines:()=>[[0,letter()]],
  if(!isReply())pet(B,card.pet,card.two?190:250,card.two?195:192,t);
  const a=t*.55;dove(B,160+Math.cos(a)*120,70+Math.sin(a*2)*18,t,{left:Math.sin(a)>0});
  snowIn(B,0,0,W,H,t,90);
- const u=ease(seg(t,1.2,2.6));if(u>0)text(L('Merry Christmas','聖誕快樂'),W/2,mix(-10,38,u),46,'#fff3dc',{c:1,sh:'#a52e33'});
+ const u=ease(seg(t,1.2,2.6));if(u>0)text(hol()?L('Happy Holidays','佳節愉快'):L('Merry Christmas','聖誕快樂'),W/2,mix(-10,38,u),46,'#fff3dc',{c:1,sh:'#a52e33'});
  const wh=1-seg(t,0,1.2);if(wh>0){B.globalAlpha=Math.ceil(wh*6)/6;R(B,0,0,W,H,'#fff7d6');B.globalAlpha=1}}};
 function lantern(x,y,s){const w=Math.round(9*s),h=Math.round(12*s);glow(B,x,y,Math.round(w*1.3),'#ff8a3c',.1);R(B,x-w/2,y-h/2,w,h,'#ffb35c');R(B,x-w/2+1,y-h/2-1,w-2,1,'#e0785a');R(B,x-w/2+1,y,w-2,h/2-1,'#ffe28a');R(B,x-w/2+1,y+h/2,w-2,1,'#b5542f')}
 const title={dur:1e9,lines:()=>[[0,L(`A letter is on its way to ${card.name} in ${place()}. Turn the sound on for this one.`,`一封給${card.name}的信，正飛往${place()}。記得打開聲音喔！`)]],
- draw(t){B.drawImage(rooms.title,0,0);snowIn(B,0,0,W,H,t,110);const y=100+Math.sin(t*2)*3;B.save();B.translate(12,0);R(B,162,y-26,98,62,'#0005');R(B,160,y-30,96,60,'#fff3dc');for(let i=0;i<30;i++){R(B,160+i*1.6,y-30+i,2,1,'#cfae82');R(B,254-i*1.6,y-30+i,2,1,'#cfae82')}R(B,160,y+28,96,2,'#cfae82');disc(B,208,y,9,'#d8433b');disc(B,208,y,7,'#b5383a');heart(208,y-1,'#fff3dc');text(L(`For ${card.name}`,`給${card.name}`),220,y+24,16,'#7a2b2b',{c:1,mx:340});dove(B,276,y-26,t*.6,{left:1});B.restore();text(L('Christmas dove mail','聖誕飛鴿傳書'),W/2,34,38,'#fff3dc',{c:1,sh:'#a52e33'})}};
-const SC=[title,bedroom,mapS,arrive,finale];
-
+ draw(t){B.drawImage(rooms.title,0,0);snowIn(B,0,0,W,H,t,110);const y=100+Math.sin(t*2)*3;B.save();B.translate(12,0);R(B,162,y-26,98,62,'#0005');R(B,160,y-30,96,60,'#fff3dc');for(let i=0;i<30;i++){R(B,160+i*1.6,y-30+i,2,1,'#cfae82');R(B,254-i*1.6,y-30+i,2,1,'#cfae82')}R(B,160,y+28,96,2,'#cfae82');disc(B,208,y,9,'#d8433b');disc(B,208,y,7,'#b5383a');heart(208,y-1,'#fff3dc');text(L(`For ${card.name}`,`給${card.name}`),220,y+24,16,'#7a2b2b',{c:1,mx:340});dove(B,276,y-26,t*.6,{left:1});B.restore();text(hol()?L('Holiday dove mail','佳節飛鴿傳書'):L('Christmas dove mail','聖誕飛鴿傳書'),W/2,34,38,'#fff3dc',{c:1,sh:'#a52e33'})}};

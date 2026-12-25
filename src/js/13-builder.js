@@ -1,5 +1,5 @@
 /* ============ builder ============ */
-const LK=['who','age','hair','skin','beard','eye','spec'],XK=['g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
+const LK=['who','age','hair','skin','beard','eye','spec','style','bc'],XK=['style','bc','hol','team','g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
 const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','house','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
 const rules=()=>{for(const n of['','2'])$('beard'+n).disabled=$('age'+n).value=='kid';$('second').hidden=!$('two').checked};
 for(const[l,f]of[['United States',c=>/[ul]/.test(c[4])||c[0]=='Honolulu, HI'],['Worldwide',c=>!/[ul]/.test(c[4])&&c[0]!='Honolulu, HI']]){const g=document.createElement('optgroup');g.label=l;CITIES.filter(f).forEach(c=>g.append(new Option(c[0],c[0])));$('city').append(g)}
@@ -15,7 +15,7 @@ const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify
 // The older "#c=" and "#card-" links still open.
 const plain=t=>t.replace(/z/g,'z0').replace(/-/g,'z1').replace(/_/g,'z2'),unplain=t=>t.replace(/z([012])/g,(m,k)=>'z-_'[k]);
 const packed=()=>{const h=location.hash,a=/^#dove([A-Za-z0-9]+)/.exec(h),b=/^#(?:c=|c%3D|card-)([\w-]+)/i.exec(h);return a?unplain(a[1]):b?b[1]:''};let broken=/^#(c|dove)/.test(location.hash);
-if(packed())try{const d=dec(packed());broken=false;for(const k of[...FI,...CH,...XK])if(k in d)card[k]=/^spec|^two/.test(k)?!!d[k]:String(d[k]).slice(0,600);for(const n of['','2',...('who0'in d?['0']:[]),...(d.two0?['3']:[])]){if(!SK[+card['skin'+n]])card['skin'+n]='0';if(!HR[card['hair'+n]])card['hair'+n]='black'}document.body.classList.add('card')}catch(e){broken=true}
+if(packed())try{const d=dec(packed());broken=false;for(const k of[...FI,...CH,...XK])if(k in d&&k!='team')card[k]=/^spec|^two|^hol/.test(k)?!!d[k]:String(d[k]).slice(0,600);for(const n of['','2',...('who0'in d?['0']:[]),...(d.two0?['3']:[])]){if(!SK[+card['skin'+n]])card['skin'+n]='0';if(!HR[card['hair'+n]])card['hair'+n]='black'}if(Array.isArray(d.team))card.team=d.team.slice(0,12).map(x=>String(x).slice(0,80));document.body.classList.add('card')}catch(e){broken=true}
 if(broken){document.body.classList.add('card');$('cut').hidden=false}
 // Pasting another friend's link into the same tab only changes the part after #, so load that card.
 addEventListener('hashchange',()=>{if(packed())location.reload()});

@@ -90,7 +90,7 @@ function buildAll(){const c=city();buildBedroom();const o=origin(),ol=isReply()?
   R(g,216,46,34,2,'#5b3524');for(const[x,n]of[[224,0],[241,9]]){R(g,x,47,1,7,'#cfae82');for(let i=-3;i<4;i++){const h=20+(i*i%3)*2;line(g,x,56,x+i*1.7,56+h*.55,1,i%2?'#6f8f5a':'#557544');for(let j=0;j<9;j++)R(g,x+i*(1.7+j*.09)-(j%2),56+h*.55+j*1.4,2,2,['#8a6fc9','#a98be0','#6f55ad'][(i+j+n+9)%3])}R(g,x-3,54,7,3,'#d8433b');R(g,x-1,53,3,5,'#a52e33')}
   R(g,264,9,9,90,'#2a2a33');R(g,264,9,2,90,'#4a4a57');R(g,236,152,66,8,'#7b6a62');R(g,236,152,66,2,'#a39086');R(g,242,98,54,50,'#2f2f39');R(g,242,98,54,4,'#4d4d5b');R(g,239,95,60,4,'#1f1f27');R(g,249,108,40,28,'#120d14');R(g,246,105,46,3,'#4d4d5b');R(g,246,136,46,3,'#4d4d5b');R(g,246,148,5,6,'#1f1f27');R(g,287,148,5,6,'#1f1f27');R(g,279,88,10,7,'#5fa8d8');R(g,289,89,3,2,'#5fa8d8');R(g,281,86,6,2,'#3a6f9e');
   for(let a=0;a<4;a++)for(let i=0;i<3-(a>>1);i++){disc(g,303+i*6+(a>>1)*3,162-a*6,3,'#8c5a3a');disc(g,303+i*6+(a>>1)*3,162-a*6,2,'#e0b484');R(g,303+i*6+(a>>1)*3,162-a*6,1,1,'#a8714a')}}else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
- rooms.fr=f;rooms.air=buildAirport();buildMap()}
+ rooms.fr=f;rooms.air=buildAirport();M=buildMap();if(card.team)buildTeam()}
 // every caption in both languages: L(english, chinese)
 const L=(en,zh)=>card.lang=='zh'?zh:en;
 const ZH={Seattle:'西雅圖',Bothell:'博賽爾',Bellevue:'貝爾維尤',Redmond:'雷德蒙德',Tacoma:'塔科馬',Portland:'波特蘭','San Francisco':'舊金山','San Jose':'聖荷西','Los Angeles':'洛杉磯',Irvine:'爾灣','San Diego':'聖地牙哥','Las Vegas':'拉斯維加斯',Phoenix:'鳳凰城',Denver:'丹佛',Austin:'奧斯汀',Dallas:'達拉斯',Houston:'休士頓',Chicago:'芝加哥',Atlanta:'亞特蘭大',Miami:'邁阿密','Washington, DC':'華盛頓特區',Philadelphia:'費城','New York':'紐約',Boston:'波士頓',Honolulu:'檀香山',Taipei:'台北',Taoyuan:'桃園',Hsinchu:'新竹',Taichung:'台中',Tainan:'台南',Kaohsiung:'高雄',Tokyo:'東京',Osaka:'大阪',Seoul:'首爾','Hong Kong':'香港',Shanghai:'上海',Beijing:'北京',Singapore:'新加坡',Bangkok:'曼谷',Vancouver:'溫哥華',Toronto:'多倫多',London:'倫敦',Paris:'巴黎',Amsterdam:'阿姆斯特丹',Berlin:'柏林',Sydney:'雪梨',Melbourne:'墨爾本'};
@@ -100,6 +100,6 @@ const writer=()=>card.from.replace(/\s*(敬上|敬啟|上|筆)$/,'')||card.from;
 function resolve(name,ll){const known=CITIES.find(c=>c[0]==name);if(known)return known;const m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(ll||'');
  if(m&&Math.abs(m[1])<=70&&Math.abs(m[2])<=180){const la=+m[1],lo=+m[2],near=la>47.1&&la<48.05&&lo>-122.9&&lo<-121.6,us=/, [A-Z]{2}$/.test(name)&&la>24.4&&la<49.4&&lo>-125&&lo<-66.8;return[name,la,lo,'',(near?'l':us?'u':'')+(lo>-30?'d':'')+(la>38?'s':'')]}
  return[name||'somewhere special',HOME[1],HOME[2],'','?']}
-const city=()=>resolve(card.city,card.ll),origin=()=>isReply()?resolve(card.src,card.ll0):city()[4].includes('l')?NEAR:HOME;
+const city=()=>resolve(card.city,card.ll),origin=()=>card.team?CITIES.find(c=>c[0]=='Taipei, Taiwan'):isReply()?resolve(card.src,card.ll0):city()[4].includes('l')?NEAR:HOME;
 const short=c=>town(c[0]=='Washington, DC'?c[0]:c[0].split(',')[0]),place=()=>short(city());
 

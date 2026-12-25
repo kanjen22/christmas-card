@@ -5,12 +5,13 @@ function albers(lat,lon){const r=PI/180,n=(Math.sin(29.5*r)+Math.sin(45.5*r))/2,
 const miniNeedle=sprite(['.....r.....','.....g.....','.....g.....','...ggggg...','.ggggggggg.','.gyyyyyyyg.','..gggggggg.','....g.g....','....g.g....','....g.g....','....ggg....','....ggg....','....g.g....','....g.g....','...g...g...','...g...g...','...g...g...','..gg...gg..'],{r:'#d8433b',g:'#3f6488',y:'#ffc14a'});
 // Puget Sound raster: 1000 px per degree of latitude, top left at 48.10, -123.05
 const puget=(la,lo)=>[(lo+123.05)*1000*Math.cos(47.6*PI/180),(48.1-la)*1000];
-function buildMap(){const c=city(),HOME=origin(),unk=c[4]=='?'||HOME[4]=='?',inUS=q=>/[ul]/.test(q[4]),loc=!unk&&c[4].includes('l')&&HOME[4].includes('l'),us=!unk&&!loc&&inUS(c)&&inUS(HOME);let a,b,vx,vy,vw,src=loc?pm:us?um:wm;
+function buildMap(c=city(),HOME=origin(),view){const unk=c[4]=='?'||HOME[4]=='?',inUS=q=>/[ul]/.test(q[4]),loc=!unk&&c[4].includes('l')&&HOME[4].includes('l'),us=!unk&&!loc&&inUS(c)&&inUS(HOME);let a,b,vx,vy,vw,src=loc?pm:us?um:wm;
  if(loc){a=puget(HOME[1],HOME[2]);b=puget(c[1],c[2]);vw=Math.min(1005,Math.max(470,Math.abs(a[0]-b[0])*2,Math.abs(a[1]-b[1])*2.15));vx=cl((a[0]+b[0])/2-vw/2-vw*.04,0,1010-vw);vy=cl((a[1]+b[1])/2-vw/3.2,0,1049-vw/1.6)}else
  if(us){a=albers(HOME[1],HOME[2]);b=albers(c[1],c[2]);const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<420){vw=Math.max(330,d*2.4);vx=(a[0]+b[0])/2-vw/2;vy=(a[1]+b[1])/2-vw/3.2;vx=Math.max(vx,-40);vy=Math.max(vy,-60)}else{vw=2040;vx=-45;vy=-55}}
  else{const p=(la,lo)=>[(lo+180)*4,(90-la)*4];a=p(HOME[1],HOME[2]);b=p(c[1],c[2]);if(b[0]-a[0]>720)b[0]-=1440;if(a[0]-b[0]>720)b[0]+=1440;vw=Math.max(260,Math.abs(a[0]-b[0])*1.4,Math.abs(a[1]-b[1])*2.6);vw=Math.min(vw,1100);vx=(a[0]+b[0])/2-vw/2;vy=cl((a[1]+b[1])/2-vw/3.2-vw*.03,10,Math.max(10,640-vw/1.6))}
+ if(view)[vx,vy,vw]=view;
  const k=vw/W,land=new Uint8Array(W*H);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){let L=0,E=0,n=0;const st=Math.max(1,Math.floor(k/3));for(let j=0;j<Math.max(1,k);j+=st)for(let i=0;i<Math.max(1,k);i+=st){let X=Math.floor(vx+x*k+i),Y=Math.floor(vy+y*k+j);if(!us&&!loc)X=((X%1440)+1440)%1440;n++;if(X<0||Y<0||X>=src.w||Y>=src.h)continue;const v=src.d[Y*src.w+X];if(v)L++;if(v==1)E++}land[y*W+x]=L/n>=.5?(E/n>.17?2:1):0}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let L=0,E=0,n=0;const st=Math.max(1,Math.floor(k/3));for(let j=0;j<Math.max(1,k);j+=st)for(let i=0;i<Math.max(1,k);i+=st){let X=Math.floor(vx+x*k+i),Y=Math.floor(vy+y*k+j);if(!us&&!loc)X=((X%1440)+1440)%1440;n++;if(X<0||Y<0||X>=src.w||Y>=src.h||view&&X<640&&Y>925)continue;const v=src.d[Y*src.w+X];if(v)L++;if(v==1)E++}land[y*W+x]=L/n>=.5?(E/n>.17?2:1):0}
  const[mc,g]=mk(W,H);dither(g,0,0,W,H,['#17466f','#1f5f8b','#23709b']);const at=(x,y)=>land[cl(y,0,H-1)*W+cl(x,0,W-1)];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=at(x,y);if(v){R(g,x,y,1,1,v==2?'#9cc0bd':!at(x-1,y)||!at(x,y-1)?'#ffffff':hash(x*3.1+y*17.7)>.93?'#cfe3dc':'#e6f1ea');if(!at(x,y+1)){R(g,x,y+1,1,2,'#7fa7b0');R(g,x,y+3,1,1,'#123a5e')}}else if(at(x+1,y)||at(x-1,y)||at(x,y-1))R(g,x,y,1,1,'#3f93b8')}
  const pa=[(a[0]-vx)/k,(a[1]-vy)/k],pb=[(b[0]-vx)/k,(b[1]-vy)/k];
@@ -23,5 +24,6 @@ function buildMap(){const c=city(),HOME=origin(),unk=c[4]=='?'||HOME[4]=='?',inU
   const cx=(pa[0]+pb[0])/2-(loc?d*.2:0),cy=loc?(pa[1]+pb[1])/2:Math.max(us?12:16,Math.min(pa[1],pb[1])-d*.22),q=1-p;return[q*q*pa[0]+2*q*p*cx+p*p*pb[0],q*q*pa[1]+2*q*p*cy+p*p*pb[1]]};
  const r=PI/180,hv=Math.sin((c[1]-HOME[1])*r/2)**2+Math.cos(c[1]*r)*Math.cos(HOME[1]*r)*Math.sin((c[2]-HOME[2])*r/2)**2,km=12742*Math.asin(Math.sqrt(hv));
  const at2=(la,lo)=>{const q=puget(la,lo);return[(q[0]-vx)/k,(q[1]-vy)/k]};if(loc){const q=at2(47.62,-122.355);g.drawImage(miniNeedle,Math.round(q[0])-6,Math.round(q[1])-21)}
- M={mc,pa,pb,path,near,km,unk,us:us||loc||[c,HOME].some(q=>q[0]=='Honolulu, HI')&&[c,HOME].some(inUS),loc,k,get from(){return short(HOME)},at2}}
+ const proj=(la,lo)=>{const q=loc?puget(la,lo):us?albers(la,lo):[(lo+180)*4,(90-la)*4];return[(q[0]-vx)/k,(q[1]-vy)/k]};
+ return{proj,mc,pa,pb,path,near,km,unk,us:us||loc||[c,HOME].some(q=>q[0]=='Honolulu, HI')&&[c,HOME].some(inUS),loc,k,get from(){return short(HOME)},at2}}
 
