@@ -29,13 +29,15 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto}
 .bar{display:flex;gap:8px;padding:0 14px 14px;background:#102a42;justify-content:flex-end}
 body.card main{min-height:100vh;min-height:100svh;display:grid;align-content:center;width:min(100%,960px,calc((100svh - 210px)*1.6 + 48px))}
 body.card .make{display:none}
+.cut{padding:24px;text-align:center;font-size:19px}.cut:not([hidden])+.game{display:none}
 .back{background:#102a42;padding:4px 18px 16px;display:grid;gap:10px}.back label{font:24px var(--px)}.bar{flex-wrap:wrap}#reply{margin-right:auto}
 </style>
 <main>
+<div class="cut" id="cut" hidden><h1>This card's link got cut off</h1><p>Part of the link went missing on the way, so the letter can't open. Ask your friend to press “Copy the link” and paste the whole thing into a message.</p><p>這個連結不完整，信打不開。請朋友按「複製連結」，再把整段連結貼到訊息裡。</p></div>
 <section class="game" aria-label="Animated Christmas card">
 <div class="stage"><canvas id="cv" width="1280" height="800" role="img" aria-label="Pixel art Christmas animation"></canvas></div>
 <div class="say" id="say" aria-live="polite"></div>
-<div class="back" id="back" hidden><label for="rmsg" id="rlab"></label><textarea id="rmsg" rows="3" maxlength="500"></textarea><div class="end"><button class="go" id="rsend"></button><button id="rsee"></button><span id="rnote" role="status"></span></div></div>
+<div class="back" id="back" hidden><label for="rmsg" id="rlab"></label><textarea id="rmsg" rows="3" maxlength="500"></textarea><div class="end"><button class="go" id="rsend"></button><button id="rshare"></button><button id="rsee"></button><span id="rnote" role="status"></span></div></div>
 <div class="bar"><button id="start" class="go">Open the letter</button><button id="snd">Play music</button><button id="unsee" hidden>Back to my letter</button><button id="reply" class="go" hidden></button><button id="skip">Skip scene</button></div>
 </section>
 <style>
