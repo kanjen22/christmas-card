@@ -10,8 +10,11 @@ for(const k of['age','age2','two'])$(k).addEventListener('change',rules);
 $('f').onsubmit=e=>{e.preventDefault();for(const k of XK)delete card[k];read();play()};
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 // A friend's card lives entirely in the link after "#c=", so nothing about them is stored on the site.
-// Links made first used "#c=". Some chat apps cut a link at that "=", so newer ones use "#card-". Both work.
-const packed=()=>(/^#(?:c=|c%3D|card-)([\w-]+)/i.exec(location.hash)||[])[1];let broken=/^#c/.test(location.hash);
+// Chat apps stop underlining a link at characters like "-" or "=", which cuts the letter off.
+// So links now hold only letters and digits: "z" is the escape for the two base64 symbols (z0 = z, z1 = -, z2 = _).
+// The older "#c=" and "#card-" links still open.
+const plain=t=>t.replace(/z/g,'z0').replace(/-/g,'z1').replace(/_/g,'z2'),unplain=t=>t.replace(/z([012])/g,(m,k)=>'z-_'[k]);
+const packed=()=>{const h=location.hash,a=/^#dove([A-Za-z0-9]+)/.exec(h),b=/^#(?:c=|c%3D|card-)([\w-]+)/i.exec(h);return a?unplain(a[1]):b?b[1]:''};let broken=/^#(c|dove)/.test(location.hash);
 if(packed())try{const d=dec(packed());broken=false;for(const k of[...FI,...CH,...XK])if(k in d)card[k]=/^spec|^two/.test(k)?!!d[k]:String(d[k]).slice(0,600);for(const n of['','2',...('who0'in d?['0']:[]),...(d.two0?['3']:[])]){if(!SK[+card['skin'+n]])card['skin'+n]='0';if(!HR[card['hair'+n]])card['hair'+n]='black'}document.body.classList.add('card')}catch(e){broken=true}
 if(broken){document.body.classList.add('card');$('cut').hidden=false}
 // Pasting another friend's link into the same tab only changes the part after #, so load that card.
@@ -19,4 +22,4 @@ addEventListener('hashchange',()=>{if(packed())location.reload()});
 const solo=window.top===window;$('copy').hidden=!solo;
 // a one-person link leaves the second person out, to stay short
 const slim=c=>Object.fromEntries(Object.entries(c).filter(([k])=>c.two||!/2$|^two$/.test(k)));
-$('copy').onclick=async()=>{read();const u=location.href.split('#')[0]+'#card-'+enc(slim(card));try{await navigator.clipboard.writeText(u);$('note').textContent=`Link for ${card.name} copied.`}catch(e){$('note').textContent=u}};
+$('copy').onclick=async()=>{read();const u=location.href.split('#')[0]+'#dove'+plain(enc(slim(card)));try{await navigator.clipboard.writeText(u);$('note').textContent=`Link for ${card.name} copied.`}catch(e){$('note').textContent=u}};

@@ -11,7 +11,7 @@ const needWords=()=>{if($('rmsg').value.trim())return false;$('rnote').textConte
 $('rsee').onclick=()=>{if(before){card=before;before=null}else{if(needWords())return;const c=replyCard();before=card;card={...SAMPLES[0],...c}}audio();buildAll();go(before?1:4);$('unsee').hidden=!before};
 $('unsee').onclick=()=>{card=before||card;before=null;$('unsee').hidden=true;buildAll();go(4);$('back').hidden=false;$('reply').hidden=true;rwords()};
 const replyLink=()=>{if(needWords())return;if(!solo){$('rnote').textContent=L('Reply links work on the live site. Here you can preview it.','回信連結在正式網站上才能使用，這裡可以先預覽。');return}
- const c=replyCard();return{name:c.name,url:location.origin+location.pathname+'?v=3#card-'+enc(c)}};
+ const c=replyCard();return{name:c.name,url:location.origin+location.pathname+'#dove'+plain(enc(c))}};
 $('rsend').onclick=async()=>{const l=replyLink();if(!l)return;try{await navigator.clipboard.writeText(l.url);$('rnote').textContent=L(`Copied. Now paste it in a message to ${l.name}.`,`已複製，貼到訊息裡傳給${l.name}吧。`)}catch(e){$('rnote').textContent=l.url}};
 $('rshare').onclick=async()=>{const l=replyLink();if(l)try{await navigator.share({text:l.url})}catch(e){}};
 // keep an unsent reply if the page is closed
