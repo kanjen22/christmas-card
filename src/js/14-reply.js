@@ -17,11 +17,12 @@ const replyLink=()=>{if(needWords())return;if(!solo){$('rnote').textContent=L('R
 $('rsend').onclick=async()=>{const l=replyLink();if(!l)return;try{await navigator.clipboard.writeText(l.url);$('rnote').textContent=L(`Copied. Now paste it in a message to ${l.name}.`,`已複製，貼到訊息裡傳給${l.name}吧。`)}catch(e){$('rnote').textContent=l.url}};
 $('rshare').onclick=async()=>{const l=replyLink();if(l)try{await navigator.share({text:l.url})}catch(e){}};
 // keep an unsent reply if the page is closed
-const DK='dove-reply:'+card.name+':'+card.from;try{$('rmsg').value=localStorage.getItem(DK)||''}catch(e){}
-$('rmsg').addEventListener('input',()=>{try{localStorage.setItem(DK,$('rmsg').value)}catch(e){}});
+const DK=()=>'dove-reply:'+card.name+':'+card.from,draft=()=>{try{$('rmsg').value=localStorage.getItem(DK())||''}catch(e){}};draft();
+$('rmsg').addEventListener('input',()=>{try{localStorage.setItem(DK(),$('rmsg').value)}catch(e){}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{const c={...card};FI.forEach(k=>c[k]=$(k).value);CH.forEach(k=>c[k]=$(k).checked);return{card:c}});
 fill();
-const boot=async d=>{if(d?.card){card={...SAMPLES[0],...d.card};fill();if(!card.name)card.name='Friend'}
+const boot=async d=>{if(shortKey&&!packed())try{await openShort(shortKey);fill();draft()}catch(e){showCut();return}
+ if(d?.card){card={...SAMPLES[0],...d.card};fill();if(!card.name)card.name='Friend'}
  try{await Promise.race([Promise.all([document.fonts.load('40px "Jersey 10"'),document.fonts.load('40px "Dove Pixel TC"','聖')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  [wm,um,pm]=await Promise.all([load(WORLD_PNG),load(US_PNG),load(PS_PNG)]);buildFin();buildLand();buildAll();ready=true;go(sc)};
 if(hot?.ready)hot.ready(boot);else boot({});
