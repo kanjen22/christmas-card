@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas dove mail</title>
 <meta name="claude:search" content="An animated Christmas e-card in the style of a 2D pixel-art video game. Someone writes a letter by the fire in Seattle, a dove carries it across a map to a friend's city, and the friend opens it to a glowing Christmas scene. A form under the picture changes the recipient's name, city, look and message, for one person or two. Also: holiday greeting card, retro game animation.">
+<meta property="og:type" content="website"><meta property="og:image" content="https://kanjen22.github.io/christmas-card/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="A dove brought you a letter"><meta property="og:description" content="Tap to open your Christmas card. Sound on!">
 <style>
 /* Chinese pixel font: a subset of Fusion Pixel by TakWolf, SIL Open Font License 1.1 */
@@ -28,12 +29,14 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto}
 .bar{display:flex;gap:8px;padding:0 14px 14px;background:#102a42;justify-content:flex-end}
 body.card main{min-height:100vh;min-height:100svh;display:grid;align-content:center;width:min(100%,960px,calc((100svh - 210px)*1.6 + 48px))}
 body.card .make{display:none}
+.back{background:#102a42;padding:4px 18px 16px;display:grid;gap:10px}.back label{font:24px var(--px)}.bar{flex-wrap:wrap}#reply{margin-right:auto}
 </style>
 <main>
 <section class="game" aria-label="Animated Christmas card">
 <div class="stage"><canvas id="cv" width="1280" height="800" role="img" aria-label="Pixel art Christmas animation"></canvas></div>
 <div class="say" id="say" aria-live="polite"></div>
-<div class="bar"><button id="start" class="go">Open the letter</button><button id="snd">Play music</button><button id="skip">Skip scene</button></div>
+<div class="back" id="back" hidden><label for="rmsg" id="rlab"></label><textarea id="rmsg" rows="3" maxlength="500"></textarea><div class="end"><button class="go" id="rsend"></button><button id="rsee"></button><span id="rnote" role="status"></span></div></div>
+<div class="bar"><button id="start" class="go">Open the letter</button><button id="snd">Play music</button><button id="unsee" hidden>Back to my letter</button><button id="reply" class="go" hidden></button><button id="skip">Skip scene</button></div>
 </section>
 <style>
 .make{margin:36px 8px 24px}
@@ -64,6 +67,8 @@ textarea{resize:vertical;line-height:1.5}
 <label>Facial hair<select id="beard"><option value="none">None</option><option value="mustache">Mustache</option><option value="goatee">Goatee</option><option value="beard">Full beard</option></select></label>
 <label>Eye color<select id="eye"><option value="dark">Dark brown</option><option value="brown">Brown</option><option value="hazel">Hazel</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option></select></label>
 <label>Skin tone<select id="skin"><option value="0">Fair</option><option value="1">Light</option><option value="2">Tan</option><option value="3">Deep</option></select></label>
+<label>Pet<select id="pet"><option value="none">None</option><option value="dog">Dog</option><option value="cat">Cat</option></select></label>
+<label>In their room<select id="hobby"><option value="none">Armchair</option><option value="piano">Piano</option><option value="guitar">Guitar</option><option value="paint">Easel</option><option value="bike">Bike</option><option value="game">Video games</option><option value="plants">Lots of plants</option></select></label>
 <label>Gets the letter<select id="spot"><option value="home">At home</option><option value="airport">At the airport</option></select></label>
 <label>Captions<select id="lang"><option value="en">English</option><option value="zh">繁體中文</option></select></label>
 <label>Signed by<input id="from" maxlength="24" autocomplete="off"></label>
@@ -98,7 +103,7 @@ const CITIES=[
 ['Vancouver, Canada',49.28,-123.12,'','s'],['Toronto, Canada',43.65,-79.38,'','s'],['London, UK',51.51,-.13,'ben','d'],['Paris, France',48.86,2.35,'eiffel','d'],['Amsterdam, Netherlands',52.37,4.9,'','d'],['Berlin, Germany',52.52,13.4,'','ds'],['Sydney, Australia',-33.87,151.21,'','d'],['Melbourne, Australia',-37.81,144.96,'','d']];
 const HOME=CITIES[0], NEAR=CITIES[1]; // letters leave from Seattle, or from Bothell when the friend is close by
 const MSG="Another year, another letter sent the slow way. I hope tonight is warm, the food is good, and someone saved you the best seat by the tree. Thank you for being my friend. See you soon!";
-const SECOND={two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
+const SECOND={pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
 const SAMPLES=[
 {name:'Mei',city:'Taipei, Taiwan',who:'f',age:'young',hair:'black',skin:'0',beard:'none',eye:'dark',spec:false,from:'Kevin',lang:'en',spot:'home',msg:MSG},
 {name:'Alex',city:'New York, NY',who:'m',age:'mid',hair:'brown',skin:'2',beard:'beard',eye:'brown',spec:true,from:'Kevin',lang:'en',spot:'home',msg:MSG},
@@ -138,7 +143,7 @@ const HR={black:['#241d2b','#473b52'],brown:['#5b3524','#7f4e33'],blonde:['#d9a4
 const [pT,pG]=mk(80,96);
 function person(g,x,y,o){
  const c=pG;c.clearRect(0,0,80,96);c.save();c.translate(38,88);
- const kid=o.age=='kid',old=o.age=='senior',L=kid?9:17,TT=kid?12:17,[sk,skd]=SK[o.skin||0],bald=o.hair=='bald',[hr,hh]=HR[bald&&old?'grey':o.hair],top=o.top,td=o.topD,f=o.who=='f';
+ const kid=o.age=='kid',old=o.age=='senior',L=kid?9:17+(o.tall||0),TT=kid?12:17,[sk,skd]=SK[o.skin||0],bald=o.hair=='bald',[hr,hh]=HR[bald&&old?'grey':o.hair],top=o.top,td=o.topD,f=o.who=='f';
  const wk=o.walk?Math.sin(o.walk*11):0,hip=o.sit?-15:-L,bob=o.walk?Math.round(Math.abs(wk)):Math.round(Math.sin((o.t||0)*2)*.5+.5),sh=hip-TT-(o.sit?0:bob)+(old?1:0),hy=sh-16;
  const pc=o.pants||'#2f3f66',pd='#22304f';
  const leg=(dx,sw,col)=>{if(o.sit){line(c,dx-1,hip+1,dx+8,hip+1,5,col);line(c,dx+8,hip+2,dx+8,-3,5,col);R(c,dx+6,-3,8,3,'#4a2b22')}else{line(c,dx,hip,dx+sw*4,-3,5,col);R(c,dx+sw*4-2,-3-(sw>0?0:0),8,3,'#4a2b22')}};
@@ -150,9 +155,13 @@ function person(g,x,y,o){
  arm(o.arm2||'down',td,-3);
  leg(-3,-wk,pd);leg(2,wk,pc);
  R(c,-7,sh+1,14,TT,top);R(c,-6,sh,12,2,top);R(c,-7,sh+2,3,TT-1,td);
- for(let i=-6;i<7;i+=2){R(c,i,sh+8,1,1,'#fff3dc');R(c,i+1,sh+9,1,1,'#fff3dc');R(c,i,sh+10,1,1,'#fff3dc')}
+ // clothes: young people and kids get patterned sweaters, middle-aged a cardigan over a shirt, seniors a scarf
+ const cr='#fff3dc';if(o.wear=='cardigan'){R(c,0,sh,5,TT-1,cr);R(c,2,sh+4,1,1,td);R(c,2,sh+8,1,1,td);R(c,2,sh+12,1,1,td);R(c,-1,sh,1,TT-1,td);R(c,5,sh,1,TT-1,td)}
+ else if(o.pat==1){R(c,-7,sh+6,14,2,cr);R(c,-7,sh+10,14,2,cr)}
+ else if(o.pat==2){R(c,1,sh+5,1,1,cr);R(c,0,sh+6,3,1,cr);R(c,-1,sh+7,5,1,cr);R(c,0,sh+8,3,1,cr);R(c,-2,sh+9,7,1,cr);R(c,1,sh+10,1,2,cr)}
+ else for(let i=-6;i<7;i+=2){R(c,i,sh+8,1,1,cr);R(c,i+1,sh+9,1,1,cr);R(c,i,sh+10,1,1,cr)}
  R(c,-7,hip-1,14,2,td);if(f&&!o.sit)R(c,-8,hip-1,16,5,td);
- R(c,-3,sh-2,8,3,skd);
+ R(c,-3,sh-2,8,3,skd);if(o.wear=='scarf'){R(c,-6,sh-1,13,4,o.scarf);R(c,2,sh+3,4,8,o.scarf);R(c,2,sh+10,4,1,cr);R(c,-6,sh+2,13,1,'#0002')}
  R(c,-8,hy+1,17,13,sk);R(c,-7,hy,15,15,sk);R(c,-8,hy+10,3,4,skd);
  // hair, or a bare head with a little shine
  if(bald){R(c,-8,hy-2,17,4,sk);R(c,-7,hy-4,15,2,sk);R(c,-5,hy-5,11,1,sk);R(c,-8,hy-1,2,9,skd);R(c,-7,hy-3,1,2,skd);R(c,1,hy-3,4,1,'#fff6e8');R(c,5,hy-2,1,1,'#fff6e8');R(c,0,hy+3,3,1,hr);R(c,5,hy+3,3,1,hr)}else{
@@ -177,7 +186,15 @@ function person(g,x,y,o){
  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(ol,-38+a,-88+b);g.drawImage(pT,-38,-88);g.restore();
  return[x+(o.left?-h[0]:h[0]),y+h[1]]}
 const ME={who:'m',age:'young',hair:'black',skin:0,spec:true,top:'#2f7d5b',topD:'#1f5b45'};
-const friend=(n='')=>({who:card['who'+n],age:card['age'+n],hair:card['hair'+n],skin:+card['skin'+n],beard:card['beard'+n],eye:card['eye'+n],spec:card['spec'+n],...(n?{top:'#3f7fb5',topD:'#2c5d8a',pants:'#4a4038'}:{top:'#d8433b',topD:'#a52e33',pants:'#43506b'})});
+// Each friend keeps the same outfit every time, picked from their name and city, so nobody needs a new link for it.
+const TOPS=[['#d8433b','#a52e33'],['#3f7fb5','#2c5d8a'],['#d99a2b','#ad7419'],['#8a4a7d','#65345c'],['#d9693b','#ab4c27'],['#3d8f96','#2a6b72'],['#9c3f4f','#742b3a']],PANTS=['#43506b','#4a4038','#3d4a3f','#5a4650'];
+const look=n=>({who:card['who'+n],age:card['age'+n],hair:card['hair'+n],skin:+card['skin'+n]||0,beard:card['beard'+n],eye:card['eye'+n],spec:card['spec'+n]});
+const outfit=(who,city,n)=>{let h=7;for(const c of who+city)h=(h*31+c.codePointAt(0))%9973;h+=n=='2'||n=='3'?3:0;const[top,topD]=TOPS[h%7],age=card['age'+n];return{top,topD,pants:PANTS[h%4],pat:h%3,tall:h%5-2,wear:age=='mid'?'cardigan':age=='senior'?'scarf':'',scarf:TOPS[(h+3)%7][0]}};
+// card.g=='to' marks a reply: the friend writes, and the sender's own character receives it
+const isReply=()=>card.g=='to';
+const friend=(n='')=>isReply()?ME:({...look(n),...outfit(card.name,card.city,n)});
+const partner=()=>isReply()&&card.two0?({...look('3'),...outfit(card.from,card.src||'','3')}):null; // a couple writes back together
+const sender=()=>isReply()?({...look('0'),...outfit(card.from,card.src||'','0')}):ME;
 
 /* ============ skylines ============ */
 function landmark(g,k,x,b,h,day){
@@ -208,6 +225,19 @@ function tree(g,cx,base,h,t,lit=1,snow=0){const n=h>70?5:4,mh=h*.36,bh=h*.9;R(g,
  let k=0;for(let r=1;r<=n*2;r++){const y0=bh*r/(n*2+.6),q=half(y0)*.86,m=Math.max(2,Math.floor(q/4.2));for(let i=0;i<=m;i++){k++;const f=i/m*2-1,x=cx+f*q+(hash(k)-.5)*3,y=base-h+y0-f*f*3+3;if(1-y0/bh>lit*1.05)continue;const on=(k+Math.floor(t*1.8))%3;const c=LC[k%5];R(g,x,y,2,2,on?c:'#8c6b4a');if(on==1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.28;R(g,x-1,y-1,4,4,c);R(g,x-2,y,6,2,c);R(g,x,y-2,2,6,c);g.restore()}}}
  const sy=base-h-2,s=h>90?2:1;if(lit>=1){glow(g,cx,sy,h*.13+Math.sin(t*3)*1.5,'#ffd166',.1)}const sc=lit>=1?'#ffe28a':'#9a7f4e';R(g,cx-s,sy-4*s,2*s,8*s,sc);R(g,cx-4*s,sy-s,8*s,2*s,sc);R(g,cx-2*s,sy-2*s,4*s,4*s,lit>=1?'#fff7d6':sc)}
 function gift(g,x,y,w,h,a,b){R(g,x,y-h,w,h,a);R(g,x+w-2,y-h,2,h,'#0003');R(g,x+w/2-1,y-h,3,h,b);R(g,x-1,y-h,w+2,3,b);R(g,x+w/2-4,y-h-3,3,3,b);R(g,x+w/2+2,y-h-3,3,3,b)}
+function pet(g,k,x,y,t,walk){if(k!='dog'&&k!='cat')return;const[c,q]=petC;q.clearRect(0,0,48,40);q.save();q.translate(26,34);const dog=k=='dog',a=dog?'#c98a4b':'#8d93a3',b=dog?'#9c6433':'#666c7d',w=walk?Math.sin(walk*14)*2:0,tl=Math.sin(t*(dog?12:3))*2;
+ for(const[u,s]of[[-6,1],[-3,-1],[4,-1],[7,1]])R(q,u+w*s,-5,2,5,b);R(q,-7,-11,16,7,a);R(q,-7,-5,16,1,b);
+ if(dog){line(q,9,-10,12,-14+tl,2,a);R(q,-14,-18,9,8,a);R(q,-17,-14,4,4,'#e8c79a');R(q,-17,-14,2,1,'#1b1420');R(q,-7,-18,3,7,b);R(q,-12,-15,1,2,'#1b1420');R(q,-9,-11,4,2,'#d8433b')}
+ else{line(q,9,-10,13,-15,2,a);line(q,13,-15,12+tl*.5,-19,2,a);R(q,-14,-18,9,8,a);R(q,-14,-21,2,3,a);R(q,-8,-21,2,3,a);R(q,-12,-15,1,2,'#7dff9a');R(q,-9,-15,1,2,'#7dff9a');R(q,-12,-12,3,1,'#f3a6a0');R(q,-9,-11,4,2,'#d8433b')}
+ q.restore();const ol=outline(c,'#1b1420');for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(ol,Math.round(x)-26+u,Math.round(y)-34+v);g.drawImage(c,Math.round(x)-26,Math.round(y)-34)}
+const petC=mk(48,40);
+function hobby(g,k){
+ if(k=='piano'){R(g,238,104,60,58,'#5b3524');R(g,238,104,60,3,'#8c5a3a');R(g,242,110,52,16,'#4a2b22');R(g,232,130,68,6,'#7a4a30');R(g,234,128,62,4,'#fff');for(let i=0;i<15;i++)if(i%7!=2&&i%7!=6)R(g,237+i*4,128,2,2,'#1b1420');R(g,234,136,4,26,'#4a2b22');R(g,296,136,4,26,'#4a2b22');R(g,257,112,20,12,'#fff3dc');for(let i=0;i<3;i++)R(g,259,115+i*3,16,1,'#5f82a3');R(g,266,113,1,10,'#cfae82');R(g,244,97,3,7,'#ffd166');R(g,286,97,3,7,'#ffd166')}
+ if(k=='guitar'){R(g,268,128,34,34,'#2a2230');R(g,271,131,28,22,'#5f5668');for(let i=0;i<6;i++)R(g,271,133+i*4,28,1,'#2a2230');for(let i=0;i<4;i++)R(g,273+i*7,156,3,3,'#ffd166');disc(g,250,148,11,'#c9804a');disc(g,250,133,8,'#c9804a');disc(g,250,148,8,'#e0a060');disc(g,250,142,4,'#4a2b22');R(g,249,92,3,46,'#5b3524');R(g,247,86,7,8,'#4a2b22');R(g,245,152,11,2,'#4a2b22');R(g,250,96,1,56,'#fff3dc');R(g,240,160,22,2,'#1b1420')}
+ if(k=='paint'){line(g,246,163,262,92,3,'#8c5a3a');line(g,290,163,274,92,3,'#8c5a3a');R(g,242,140,52,3,'#6b4130');R(g,244,98,48,42,'#fff');dither(g,246,100,44,24,['#5fa8d8','#ffd9b0']);disc(g,278,108,4,'#fff3dc');for(let i=0;i<44;i++)R(g,246+i,124-Math.abs(Math.sin(i*.14)*8),1,14+Math.abs(Math.sin(i*.14)*8),'#2f8259');[['#d8433b',250],['#ffd166',256],['#3f86c9',262]].forEach(([c,x])=>R(g,x,138,4,3,c));R(g,300,150,8,12,'#cfe3f2');R(g,302,142,1,9,'#8c5a3a');R(g,305,140,1,11,'#8c5a3a')}
+ if(k=='bike'){for(const x of[248,288])for(let a=0;a<70;a++){const q=a/70*2*PI;R(g,x+Math.cos(q)*14,148+Math.sin(q)*14,2,2,'#2a2230');if(a%10==0)line(g,x,148,x+Math.cos(q)*12,148+Math.sin(q)*12,1,'#a9b7c3')}line(g,248,148,260,126,2,'#d8433b');line(g,260,126,282,126,2,'#d8433b');line(g,282,126,268,148,2,'#d8433b');line(g,268,148,248,148,2,'#d8433b');line(g,268,148,258,120,2,'#d8433b');line(g,288,148,280,116,2,'#d8433b');R(g,252,117,12,3,'#4a2b22');R(g,276,114,9,2,'#4a2b22');disc(g,268,148,3,'#8ba0b3')}
+ if(k=='game'){R(g,238,146,64,14,'#7a4a30');R(g,238,146,64,2,'#a8714a');R(g,241,160,4,4,'#4a2b22');R(g,295,160,4,4,'#4a2b22');R(g,242,102,56,40,'#1b1420');dither(g,245,105,50,34,['#1b3a68','#5fa8d8']);R(g,245,130,50,9,'#2f8259');R(g,255,121,8,9,'#ffd166');R(g,275,114,14,3,'#c9804a');R(g,267,142,6,4,'#1b1420');R(g,248,150,16,6,'#cfdbe6');R(g,250,152,5,1,'#d8433b');R(g,274,151,14,6,'#2a2230');R(g,276,153,3,1,'#fff');R(g,284,153,2,2,'#d8433b')}
+ if(k=='plants'){for(const[x,h,c]of[[244,44,'#2f8259'],[270,62,'#3f9a6b'],[294,34,'#2f7d5b']]){R(g,x-7,150,15,13,'#c9683f');R(g,x-8,148,17,4,'#e0855a');for(let i=0;i<7;i++){const a=-PI*.5+(i-3)*.36;line(g,x,148,x+Math.cos(a)*h*.42,148+Math.sin(a)*h*(1-Math.abs(i-3)*.13),2,c);disc(g,x+Math.cos(a)*h*.42,148+Math.sin(a)*h*(1-Math.abs(i-3)*.13),3,i%2?c:'#5fb884')}}}}
 function snowIn(g,x,y,w,h,t,n,sp=1){for(let i=0;i<n;i++){const v=9+hash(i)*14,X=((hash(i+5)*w+t*(3+hash(i)*5)*sp+Math.sin(t+i)*3)%w+w)%w,Y=(hash(i+9)*h+t*v*sp)%h;const s=hash(i+3)>.75?2:1;R(g,x+X,y+Y,s,s,s>1?'#ffffff':'#d9e8f3')}}
 function windowBox(g,x,y,w,h,view,open,t,snow){ // glass area x,y,w,h
  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(view,x,y);if(snow)snowIn(g,x,y,w,h,t,46);g.restore()}
@@ -258,20 +288,25 @@ function buildAirport(){const[c,g]=mk(W,H);R(g,0,0,W,152,'#40566b');R(g,0,0,W,8,
  return c}
 function airGlass(t){snowIn(B,AX,AY,AW,AH,t,80);if(t%1.4<.25){R(B,AX+153,AY+1,2,2,'#ff5a4f');glow(B,AX+154,AY+2,6,'#ff5a4f',.15)}if((t+.6)%1.4<.2)glow(B,AX+154,AY+44,5,'#ff5a4f',.2);
  for(const x of[72,145])R(B,AX+x,AY,3,AH,'#d9e2ea');B.globalAlpha=.1;for(let j=0;j<AH;j++)R(B,AX+20+(AH-j)*.4,AY+j,16,1,'#fff');B.globalAlpha=1}
-function buildAll(){const c=city();buildBedroom();rooms.home=skyline('needle',WW,WH,0,1);rooms.title=skyline('needle',W,H,0,1);
+function buildAll(){const c=city();buildBedroom();const o=origin(),ol=isReply()?o[3]:'needle',os=!isReply()||o[4].includes('s');rooms.snow=os;rooms.home=skyline(ol,WW,WH,0,os);rooms.title=skyline(ol,W,H,0,os);
  const day=c[4].includes('d');rooms.dv=skyline(c[3],110,92,day,c[4].includes('s'));
  const[f,g]=roomBase(W,...(day?['#d7a25f','#dfac6b','#b9804a']:['#6b3f4e','#74475a','#573241']));
  for(let y=0;y<24;y++){const q=88*Math.sqrt(1-Math.pow((y-12)/12.5,2));R(g,170-q,168+y,q*2,1,y%6<2?'#fff3dc':'#2f7d8c')}
  R(g,246,60,56,3,'#8c5a3a');[['#5fa8d8',12],['#ffd166',15],['#d8433b',11],['#7dc49a',14],['#fff3dc',12]].forEach(([k,h],i)=>R(g,249+i*5,60-h,4,h,k));disc(g,288,54,5,'#2f8259');R(g,284,54,9,6,'#c9683f');
- // armchair
- R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');
+ // armchair, or something they love
+ if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
  rooms.fr=f;rooms.air=buildAirport();buildMap()}
 // every caption in both languages: L(english, chinese)
 const L=(en,zh)=>card.lang=='zh'?zh:en;
 const ZH={Seattle:'西雅圖',Bothell:'博賽爾',Bellevue:'貝爾維尤',Redmond:'雷德蒙德',Tacoma:'塔科馬',Portland:'波特蘭','San Francisco':'舊金山','San Jose':'聖荷西','Los Angeles':'洛杉磯',Irvine:'爾灣','San Diego':'聖地牙哥','Las Vegas':'拉斯維加斯',Phoenix:'鳳凰城',Denver:'丹佛',Austin:'奧斯汀',Dallas:'達拉斯',Houston:'休士頓',Chicago:'芝加哥',Atlanta:'亞特蘭大',Miami:'邁阿密','Washington, DC':'華盛頓特區',Philadelphia:'費城','New York':'紐約',Boston:'波士頓',Honolulu:'檀香山',Taipei:'台北',Taoyuan:'桃園',Hsinchu:'新竹',Taichung:'台中',Tainan:'台南',Kaohsiung:'高雄',Tokyo:'東京',Osaka:'大阪',Seoul:'首爾','Hong Kong':'香港',Shanghai:'上海',Beijing:'北京',Singapore:'新加坡',Bangkok:'曼谷',Vancouver:'溫哥華',Toronto:'多倫多',London:'倫敦',Paris:'巴黎',Amsterdam:'阿姆斯特丹',Berlin:'柏林',Sydney:'雪梨',Melbourne:'墨爾本'};
 const town=s=>L(s,ZH[s]||s);
 const writer=()=>card.from.replace(/\s*(敬上|敬啟|上|筆)$/,'')||card.from; // "兒子康任 上" signs the letter, "兒子康任" writes it
-const city=()=>CITIES.find(c=>c[0]==card.city)||CITIES.find(c=>c[0]=='Taipei, Taiwan'), place=()=>town(city()[0]=='Washington, DC'?city()[0]:city()[0].split(',')[0]);
+// A place can be one from the list, any town with "lat,lon" in the link, or just a name (then the map makes no claim about where it is).
+function resolve(name,ll){const known=CITIES.find(c=>c[0]==name);if(known)return known;const m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(ll||'');
+ if(m&&Math.abs(m[1])<=70&&Math.abs(m[2])<=180){const la=+m[1],lo=+m[2],near=la>47.1&&la<48.05&&lo>-122.9&&lo<-121.6,us=/, [A-Z]{2}$/.test(name)&&la>24.4&&la<49.4&&lo>-125&&lo<-66.8;return[name,la,lo,'',(near?'l':us?'u':'')+(lo>-30?'d':'')+(la>38?'s':'')]}
+ return[name||'somewhere special',HOME[1],HOME[2],'','?']}
+const city=()=>resolve(card.city,card.ll),origin=()=>isReply()?resolve(card.src,card.ll0):city()[4].includes('l')?NEAR:HOME;
+const short=c=>town(c[0]=='Washington, DC'?c[0]:c[0].split(',')[0]),place=()=>short(city());
 
 /* ============ map ============ */
 let wm,um,pm,M;
@@ -280,7 +315,7 @@ function albers(lat,lon){const r=PI/180,n=(Math.sin(29.5*r)+Math.sin(45.5*r))/2,
 const miniNeedle=sprite(['.....r.....','.....g.....','.....g.....','...ggggg...','.ggggggggg.','.gyyyyyyyg.','..gggggggg.','....g.g....','....g.g....','....g.g....','....ggg....','....ggg....','....g.g....','....g.g....','...g...g...','...g...g...','...g...g...','..gg...gg..'],{r:'#d8433b',g:'#3f6488',y:'#ffc14a'});
 // Puget Sound raster: 1000 px per degree of latitude, top left at 48.10, -123.05
 const puget=(la,lo)=>[(lo+123.05)*1000*Math.cos(47.6*PI/180),(48.1-la)*1000];
-function buildMap(){const c=city(),loc=c[4].includes('l'),us=c[4].includes('u'),HOME=loc?NEAR:CITIES[0];let a,b,vx,vy,vw,src=loc?pm:us?um:wm;
+function buildMap(){const c=city(),HOME=origin(),unk=c[4]=='?'||HOME[4]=='?',inUS=q=>/[ul]/.test(q[4]),loc=!unk&&c[4].includes('l')&&HOME[4].includes('l'),us=!unk&&!loc&&inUS(c)&&inUS(HOME);let a,b,vx,vy,vw,src=loc?pm:us?um:wm;
  if(loc){a=puget(HOME[1],HOME[2]);b=puget(c[1],c[2]);vw=Math.min(1005,Math.max(470,Math.abs(a[0]-b[0])*2,Math.abs(a[1]-b[1])*2.15));vx=cl((a[0]+b[0])/2-vw/2-vw*.04,0,1010-vw);vy=cl((a[1]+b[1])/2-vw/3.2,0,1049-vw/1.6)}else
  if(us){a=albers(HOME[1],HOME[2]);b=albers(c[1],c[2]);const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<420){vw=Math.max(330,d*2.4);vx=(a[0]+b[0])/2-vw/2;vy=(a[1]+b[1])/2-vw/3.2;vx=Math.max(vx,-40);vy=Math.max(vy,-60)}else{vw=2040;vx=-45;vy=-55}}
  else{const p=(la,lo)=>[(lo+180)*4,(90-la)*4];a=p(HOME[1],HOME[2]);b=p(c[1],c[2]);if(b[0]-a[0]>720)b[0]-=1440;if(a[0]-b[0]>720)b[0]+=1440;vw=Math.max(260,Math.abs(a[0]-b[0])*1.4,Math.abs(a[1]-b[1])*2.6);vw=Math.min(vw,1100);vx=(a[0]+b[0])/2-vw/2;vy=cl((a[1]+b[1])/2-vw/3.2-vw*.03,10,Math.max(10,640-vw/1.6))}
@@ -293,12 +328,12 @@ function buildMap(){const c=city(),loc=c[4].includes('l'),us=c[4].includes('u'),
   const mt=loc?(vx+x*k>760&&hash(i+50)>.4):us&&vw>1500?(x>50&&x<128?hash(i+50)>.3:x>228&&hash(i+50)>.8):hash(i+50)>.6;
   if(mt){for(let j=0;j<8;j++)R(g,x-j,y-7+j,j*2+1,1,'#41637f');for(let j=0;j<7;j++){R(g,x-j,y-6+j,j*2+1,1,j<2?'#ffffff':'#7f9db0');R(g,x+1,y-6+j,j,1,j<2?'#a9c3d2':'#5f7f95')}}else{R(g,x,y-1,1,2,'#6b4130');for(let j=0;j<6;j++){const q=[0,1,1,2,1,3][j];R(g,x-q,y-7+j,q*2+1,1,j%3==2?'#2f8259':'#23694c')}R(g,x,y-7,1,1,'#fff')}
   for(let q=-6;q<7;q++)for(let r=-7;r<2;r++)if(at(x+q,y+r)==1)land[(y+r)*W+x+q]=3}
- const d=Math.hypot(pa[0]-pb[0],pa[1]-pb[1]),near=d<46;
- const path=p=>{if(near){const an=p*2*PI,sp=Math.sin(an/2);return[mix(pa[0],pb[0],p)+Math.sin(an)*62,mix(pa[1],pb[1],p)-sp*sp*62+Math.sin(an*2)*10]}
+ const d=Math.hypot(pa[0]-pb[0],pa[1]-pb[1]),near=!unk&&d<46;
+ const path=p=>{if(unk)return[pa[0]+p*230,pa[1]-Math.sin(p*2.6)*46];if(near){const an=p*2*PI,sp=Math.sin(an/2);return[mix(pa[0],pb[0],p)+Math.sin(an)*62,mix(pa[1],pb[1],p)-sp*sp*62+Math.sin(an*2)*10]}
   const cx=(pa[0]+pb[0])/2-(loc?d*.2:0),cy=loc?(pa[1]+pb[1])/2:Math.max(us?12:16,Math.min(pa[1],pb[1])-d*.22),q=1-p;return[q*q*pa[0]+2*q*p*cx+p*p*pb[0],q*q*pa[1]+2*q*p*cy+p*p*pb[1]]};
  const r=PI/180,hv=Math.sin((c[1]-HOME[1])*r/2)**2+Math.cos(c[1]*r)*Math.cos(HOME[1]*r)*Math.sin((c[2]-HOME[2])*r/2)**2,km=12742*Math.asin(Math.sqrt(hv));
  const at2=(la,lo)=>{const q=puget(la,lo);return[(q[0]-vx)/k,(q[1]-vy)/k]};if(loc){const q=at2(47.62,-122.355);g.drawImage(miniNeedle,Math.round(q[0])-6,Math.round(q[1])-21)}
- M={mc,pa,pb,path,near,km,us:us||loc||c[0]=='Honolulu, HI',loc,k,get from(){return town(HOME[0].split(',')[0])},at2}}
+ M={mc,pa,pb,path,near,km,unk,us:us||loc||[c,HOME].some(q=>q[0]=='Honolulu, HI')&&[c,HOME].some(inUS),loc,k,get from(){return short(HOME)},at2}}
 
 /* ============ scenes ============ */
 let texts=[];const text=(s,x,y,sz,col,o={})=>texts.push([s,x,y,sz,col,o]);
@@ -306,10 +341,10 @@ function clouds(p){if(p<=0)return;for(let i=0;i<34;i++){const side=i%2?1:-1,y=ha
 function bubble(x,y,s){R(B,x-6,y-14,13,12,'#fff');R(B,x-5,y-15,11,14,'#fff');R(B,x-1,y-2,3,3,'#fff');text(s,x+.5,y-4.5,11,'#d8433b',{c:1})}
 function heart(x,y,c='#ff5a6e'){R(B,x-3,y-2,3,3,c);R(B,x+1,y-2,3,3,c);R(B,x-3,y,7,2,c);R(B,x-2,y+2,5,1,c);R(B,x-1,y+3,3,1,c);R(B,x,y+4,1,1,c)}
 function zoomAt(z,k,x,y){B.translate(mix(x,W/2,k),mix(y,H/2,k));B.scale(z,z);B.translate(-x,-y)}
-const bedroom={dur:27,lines:()=>[[0,L(`Christmas Eve ${M.loc?"near":"in"} Seattle. Snow on the Space Needle, a fire in the bedroom.`,`西雅圖${M.loc?'近郊':''}的平安夜。窗外的太空針塔下著雪，房間裡爐火正暖。`)],[4.6,L(`${writer()} is writing a letter to ${card.name}.`,`${writer()}正在寫信給${card.name}。`)],[11.5,L("Signed and sealed. Now, who delivers on Christmas Eve?","簽好名，封好信。不過平安夜，誰來送信呢？")],[17,L("Right on time.","來得正是時候。")],[21.5,M.km<1?L("Fly safe! It's only a few streets away.","一路平安！就在幾條街外而已。"):L(`Fly safe! ${place()} is ${M.loc?'only ':''}${dist()} away.`,`一路平安！${place()}離這裡${M.loc?'只有':'有'} ${dist()}。`)]],
+const bedroom={dur:27,rate:t=>t<4.6?1.12:t<11.5?1.75:1.38,lines:()=>[[0,isReply()?L(`Christmas in ${M.from}. There's a letter to write back.`,`${M.from}的聖誕節。該回信了。`):L(`Christmas Eve ${M.loc?"near":"in"} Seattle. Snow on the Space Needle, a fire in the bedroom.`,`西雅圖${M.loc?'近郊':''}的平安夜。窗外的太空針塔下著雪，房間裡爐火正暖。`)],[4.6,L(`${writer()} ${/ & |＆| and /i.test(writer())?'are':'is'} writing a letter to ${card.name}.`,`${writer()}正在寫信給${card.name}。`)],[11.5,L("Signed and sealed. Now, who delivers on Christmas Eve?","簽好名，封好信。不過平安夜，誰來送信呢？")],[17,L("Right on time.","來得正是時候。")],[21.5,M.unk?L(`Fly safe! Next stop, ${place()}.`,`一路平安！下一站，${place()}。`):M.km<1?L("Fly safe! It's only a few streets away.","一路平安！就在幾條街外而已。"):L(`Fly safe! ${place()} is ${M.loc?'only ':''}${dist()} away.`,`一路平安！${place()}離這裡${M.loc?'只有':'有'} ${dist()}。`)]],
  draw(t){const cam=Math.round(ease(seg(t,.6,4.4))*130);const zoom=1+ease(seg(t,23.6,26.6))*3.2;
  B.save();if(zoom>1){zoomAt(zoom,(zoom-1)/3.2,218-cam,WY+24)}B.translate(-cam,0);
- const open=ease(seg(t,15,16.4));windowBox(B,WX,WY,WW,WH,rooms.home,open,t,1);
+ const open=ease(seg(t,15,16.4));windowBox(B,WX,WY,WW,WH,rooms.home,open,t,rooms.snow);
  B.save();B.beginPath();B.rect(0,0,WX,H);B.rect(WX+WW,0,300,H);B.rect(WX,0,WW,WY);B.rect(WX,WY+WH,WW,H);B.clip();B.drawImage(rooms.bed,0,0);B.restore();
  // dove outside, leaving
  const leave=seg(t,21.6,25.6);if(leave>0){const p=ease(leave);B.save();B.beginPath();B.rect(WX,WY,WW,WH);B.clip();dove(B,mix(222,206,p),mix(WY+WH-7,52,p)+Math.sin(t*5)*1.5,t,{mail:1,left:1,s:mix(1,.35,p)});B.restore()}
@@ -323,11 +358,11 @@ const bedroom={dur:27,lines:()=>[[0,L(`Christmas Eve ${M.loc?"near":"in"} Seattl
  // chair, desk
  const stand=t>12.6;R(B,282,128,3,34,'#6b4130');R(B,281,120,4,20,'#8c5a3a');R(B,281,146,20,4,'#8c5a3a');R(B,297,150,3,13,'#6b4130');
  let hand;const wk=[seg(t,13,14.6)];let px=mix(297,250,wk[0]);const mail=t>11.6&&t<21;
- if(!stand)hand=person(B,294,163,{...ME,sit:1,t,arm:t<11?'write':'hold',arm2:'hold'});
+ if(!stand)hand=person(B,294,163,{...sender(),sit:1,t,arm:t<11?'write':'hold',arm2:'hold'});
  R(B,302,131,50,4,'#a8714a');R(B,302,135,50,2,'#6b4130');R(B,305,137,4,28,'#8c5a3a');R(B,344,137,4,28,'#6b4130');R(B,322,137,26,10,'#8c5a3a');R(B,334,141,3,2,'#ffd166');
  R(B,340,113,2,18,'#4a2b22');R(B,333,108,14,7,'#ffd166');R(B,335,106,10,2,'#ffe9b0');glow(B,338,120,20,'#ffb35c',.09);R(B,326,125,6,6,'#d8433b');R(B,332,126,2,3,'#d8433b');if(t%1<.6)R(B,328,121-Math.floor(t*3)%3,1,2,'#fff8');
  if(t<11.6){R(B,308,130,13,2,'#fff3dc');line(B,hand[0]+1,hand[1]-5,hand[0]+3,hand[1]+1,1,'#ffd166')}
- if(stand){const w=wk[0]>0&&wk[0]<1;hand=person(B,px,172,{...ME,left:1,t,walk:w?t:0,arm:t>14.8&&t<16.6||t>20&&t<21.3?'reach':t>21.4?'wave':'hold',happy:t>17})}
+ if(stand){const w=wk[0]>0&&wk[0]<1;hand=person(B,px,172,{...sender(),left:1,t,walk:w?t:0,arm:t>14.8&&t<16.6||t>20&&t<21.3?'reach':t>21.4?'wave':'hold',happy:t>17})}
  if(mail){const q=ease(seg(t,20.3,21));B.drawImage(env,Math.round(mix(hand[0]-6,226,q)),Math.round(mix(hand[1]-6,WY+WH-9,q)-Math.sin(q*PI)*5))}
  if(t>11.2&&t<12)for(let i=0;i<8;i++){const a=i*.785,r=(t-11.2)*24;R(B,hand[0]+Math.cos(a)*r,hand[1]+Math.sin(a)*r,2,2,'#ffd166')}
  // dove arrives and lands on the sill
@@ -347,8 +382,8 @@ const mapS={dur:13.5,lines:()=>[[.8,M.from==place()?L(`Special delivery, right h
  for(let i=0;i<26;i++){const x=hash(i+60)*W,y=hash(i+70)*H,on=Math.floor(t*2+i)%4;if(on<2&&z<1.3)B.drawImage(M.mc,0,0,1,1,0,0,1,1)}
  if(M.loc){const f=.5+.5*Math.sin(t*.35),q=M.at2(mix(47.604,47.62,f),mix(-122.36,-122.49,f)),x=X(q[0]),y=Y(q[1]);R(B,x-6,y,12,3,'#fff');R(B,x-5,y+3,10,1,'#2f7d5b');R(B,x-4,y-2,8,2,'#d9e8f3');R(B,x-1,y-4,2,2,'#2f7d5b');const s=M.at2(47.735,-122.43);if(t>2.6&&t<11&&M.k<1.8){if(card.lang!='zh'){text('Puget',X(s[0]),Y(s[1]),11,'#a9d8ec',{c:1});text('Sound',X(s[0]),Y(s[1])+9,11,'#a9d8ec',{c:1})}}}
  const n=Math.max(12,Math.round(len()/6));for(let i=0;i<n;i++){const q=i/n;if(q>p)break;const[a,b]=M.path(q);R(B,X(a)-1,Y(b),3,3,'#7a1f2466');R(B,X(a)-1,Y(b)-1,3,3,'#d8433b')}
- pin(X(M.pa[0]),Y(M.pa[1]),'#2f8259',0);const arr=t>10?Math.abs(Math.sin((t-10)*6))*5*Math.max(0,1-(t-10)*.7):0;pin(X(M.pb[0]),Y(M.pb[1]),'#d8433b',arr);
- if(t>1.6){const same=M.loc||Math.hypot(M.pa[0]-M.pb[0],M.pa[1]-M.pb[1])<30,r=M.pb[0]>=M.pa[0];lab(M.from,X(M.pa[0]),Y(M.pa[1]),same?(r?-1:1):0,0);if(M.from!=place())lab(place(),X(M.pb[0]),Y(M.pb[1]),same?(r?1:-1):0,0)}
+ pin(X(M.pa[0]),Y(M.pa[1]),'#2f8259',0);const arr=t>10?Math.abs(Math.sin((t-10)*6))*5*Math.max(0,1-(t-10)*.7):0;if(!M.unk)pin(X(M.pb[0]),Y(M.pb[1]),'#d8433b',arr);
+ if(t>1.6){const same=M.loc||Math.hypot(M.pa[0]-M.pb[0],M.pa[1]-M.pb[1])<30,r=M.pb[0]>=M.pa[0];lab(M.from,X(M.pa[0]),Y(M.pa[1]),same?(r?-1:1):0,0);if(M.from!=place()&&!M.unk)lab(place(),X(M.pb[0]),Y(M.pb[1]),same?(r?1:-1):0,0)}
  const[a,b]=M.path(p),[a2]=M.path(Math.min(1,p+.02)),[a3]=M.path(Math.max(0,p-.02));dove(B,X(a),Y(b)-9+Math.sin(t*6)*1.5,t,{mail:1,left:a2<a3});
  for(let i=0;i<5;i++){const x=((hash(i)*W+t*7*(1+hash(i+3)))%(W+80))-40,y=hash(i+20)*H;B.globalAlpha=.55;disc(B,x,y,7,'#fff');disc(B,x+9,y+2,5,'#fff');disc(B,x-9,y+2,5,'#fff');B.globalAlpha=1}
  snowIn(B,0,0,W,H,t,30);
@@ -370,6 +405,7 @@ const arrive={dur:15,lines:()=>{const d=city()[4].includes('d');const air=card.s
  dove(B,mix(40,138,inn)+(inn<.35?0:0),mix(30,FY+85,inn)+(inn<1?Math.sin(t*6)*2:0),t,{mail:t<5.3,sit:inn>=1,s:mix(.5,1,inn)});
  tree(B,36,164,92,t+2);gift(B,14,170,16,12,'#ffd166','#d8433b');gift(B,48,172,14,15,'#2f8259','#fff3dc');
  const mv=w>0&&w<1;if(card.two)person(B,px+25,172,{...friend('2'),left:1,t:t+.7,walk:mv?t+.2:0,arm:t>9.8?'hold':t>6&&t<8.4?'wave':'down',happy:t>5.9});
+ if(!isReply())pet(B,card.pet,px+(card.two?48:26),182,t,mv?t:0);
  const op=t>9.6,hs=person(B,px,174,{...F,left:1,t,walk:w>0&&w<1?t:0,arm:t>5.2&&t<5.9?'reach':t>5.9?'hold':'down',arm2:t>5.9?'hold':'down',happy:t>5.9});
  const hy=174-(F.age=='kid'?46:60);
  if(t>2.6&&t<3.8){bubble(px,hy-1,'!');if(card.two)bubble(px+25,172-(card.age2=='kid'?47:61),'!')}
@@ -401,7 +437,8 @@ const finale={dur:1e9,lines:()=>[[0,letter()]],
  B.drawImage(fl,0,0);
  const lit=seg(t,.8,4);tree(B,160,176,116,t,lit,1);glow(B,160,120,Math.round(70*lit),'#ffd166',.03);
  gift(B,128,180,18,13,'#5fa8d8','#fff3dc');gift(B,176,181,16,17,'#d8433b','#ffd166');gift(B,148,184,17,10,'#ffd166','#2f8259');
- person(B,98,188,{...ME,t,arm:t%6<3.4?'wave':'down',happy:1});if(card.two)person(B,240,186,{...friend('2'),t:t+1.1,left:1,arm:(t+3)%6<3.4?'wave':'down',happy:1});person(B,card.two?212:222,188,{...friend(),t:t+.5,left:1,arm:(t+1.5)%6<3.4?'wave':'down',happy:1});
+ const pal=partner();if(pal)person(B,70,186,{...pal,t:t+.8,arm:(t+2)%6<3.4?'wave':'down',happy:1});person(B,98,188,{...sender(),t,arm:t%6<3.4?'wave':'down',happy:1});if(card.two)person(B,240,186,{...friend('2'),t:t+1.1,left:1,arm:(t+3)%6<3.4?'wave':'down',happy:1});person(B,card.two?212:222,188,{...friend(),t:t+.5,left:1,arm:(t+1.5)%6<3.4?'wave':'down',happy:1});
+ if(!isReply())pet(B,card.pet,card.two?190:250,card.two?195:192,t);
  const a=t*.55;dove(B,160+Math.cos(a)*120,70+Math.sin(a*2)*18,t,{left:Math.sin(a)>0});
  snowIn(B,0,0,W,H,t,90);
  const u=ease(seg(t,1.2,2.6));if(u>0)text(L('Merry Christmas','聖誕快樂'),W/2,mix(-10,38,u),46,'#fff3dc',{c:1,sh:'#a52e33'});
@@ -428,9 +465,9 @@ function audio(){if(!ac){try{if(navigator.audioSession)navigator.audioSession.ty
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 
 /* ============ engine ============ */
-let sc=0,st=0,last=0,ready=false,shown='',full='',typed=0;
-function go(i){$('start').textContent=L('Open the letter','打開信件');sndLabel();sc=i;st=0;shown='';lan=[];$('start').hidden=i!=0;$('skip').textContent=i==4?L('Play again','再看一次'):L('Skip scene','跳過');$('skip').hidden=i==0;if(i>0&&ac)music(i==4?'w':'s')}
-function frame(dt){const p=st;st+=dt;let s=SC[sc];if(ac)for(const[a,b,k]of CUE)if(a==sc&&p<b&&st>=b)sfx[k]();if(st>=s.dur&&sc<4){go(sc+1);s=SC[sc]}
+let before=null,sc=0,st=0,last=0,ready=false,shown='',full='',typed=0;
+function go(i){$('start').textContent=L('Open the letter','打開信件');sndLabel();sc=i;st=0;shown='';lan=[];$('start').hidden=i!=0;$('skip').textContent=i==4?L('Play again','再看一次'):L('Skip scene','跳過');$('skip').hidden=i==0;$('reply').hidden=i!=4||!!before;$('unsee').textContent=L('Back to my letter','回到我的信');$('reply').textContent=L('Send a dove back','回一封信');if(i!=4)$('back').hidden=true;if(i>0&&ac)music(i==4?'w':'s')}
+function frame(dt){const p=st;st+=dt*(SC[sc].rate?.(st)||1);let s=SC[sc];if(ac)for(const[a,b,k]of CUE)if(a==sc&&p<b&&st>=b)sfx[k]();if(st>=s.dur&&sc<4){go(sc+1);s=SC[sc]}
  let L='';for(const[a,b]of s.lines())if(st>=a)L=b;if(L!=shown){shown=L;full=L;typed=sc==0?L.length:0}
  if(typed<full.length||$('say').textContent!=full){typed=Math.min(full.length,typed+dt*(sc==4?46:38));$('say').textContent=full.slice(0,Math.floor(typed))}
  render()}
@@ -445,23 +482,40 @@ $('snd').onclick=()=>{if(!ac){audio();music(sc==4?'w':'s')}else{on=!on;mast.gain
 $('cv').onclick=e=>{if(sc!=4)return;const r=$('cv').getBoundingClientRect();lan.push({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,t:st})};
 
 /* ============ builder ============ */
-const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
+const LK=['who','age','hair','skin','beard','eye','spec'],XK=['g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
+const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
 const rules=()=>{for(const n of['','2'])$('beard'+n).disabled=$('age'+n).value=='kid';$('second').hidden=!$('two').checked};
 for(const[l,f]of[['United States',c=>/[ul]/.test(c[4])||c[0]=='Honolulu, HI'],['Worldwide',c=>!/[ul]/.test(c[4])&&c[0]!='Honolulu, HI']]){const g=document.createElement('optgroup');g.label=l;CITIES.filter(f).forEach(c=>g.append(new Option(c[0],c[0])));$('city').append(g)}
 const fill=()=>{FI.forEach(k=>$(k).value=card[k]);CH.forEach(k=>$(k).checked=!!card[k]);rules()},read=()=>{FI.forEach(k=>card[k]=$(k).value.trim());CH.forEach(k=>card[k]=$(k).checked);card.name=card.name||'Friend';card.from=card.from||'Kevin'};
 SAMPLES.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=`${s.name}, ${s.city.split(',')[0]}`;b.onclick=()=>{card={...s};fill();play()};$('pre').append(b)});
-function play(){audio();if(ready)buildAll();go(1);document.querySelector('.game').scrollIntoView({behavior:'smooth',block:'start'})}
+function play(){before=null;$('unsee').hidden=true;audio();if(ready)buildAll();go(1);document.querySelector('.game').scrollIntoView({behavior:'smooth',block:'start'})}
 for(const k of['age','age2','two'])$(k).addEventListener('change',rules);
-$('f').onsubmit=e=>{e.preventDefault();read();play()};
+$('f').onsubmit=e=>{e.preventDefault();for(const k of XK)delete card[k];read();play()};
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 // A friend's card lives entirely in the link after "#c=", so nothing about them is stored on the site.
-if(location.hash.startsWith('#c='))try{const d=dec(location.hash.slice(3));for(const k of[...FI,...CH])if(k in d)card[k]=CH.includes(k)?!!d[k]:String(d[k]).slice(0,600);for(const n of['','2']){if(!SK[+card['skin'+n]])card['skin'+n]='0';if(!HR[card['hair'+n]])card['hair'+n]='black'}document.body.classList.add('card')}catch(e){}
+if(location.hash.startsWith('#c='))try{const d=dec(location.hash.slice(3));for(const k of[...FI,...CH,...XK])if(k in d)card[k]=/^spec|^two/.test(k)?!!d[k]:String(d[k]).slice(0,600);for(const n of['','2',...('who0'in d?['0']:[]),...(d.two0?['3']:[])]){if(!SK[+card['skin'+n]])card['skin'+n]='0';if(!HR[card['hair'+n]])card['hair'+n]='black'}document.body.classList.add('card')}catch(e){}
 // Pasting another friend's link into the same tab only changes the part after #, so load that card.
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#c='))location.reload()});
 const solo=window.top===window;$('copy').hidden=!solo;
 // a one-person link leaves the second person out, to stay short
 const slim=c=>Object.fromEntries(Object.entries(c).filter(([k])=>c.two||!/2$|^two$/.test(k)));
 $('copy').onclick=async()=>{read();const u=location.href.split('#')[0]+'#c='+enc(slim(card));try{await navigator.clipboard.writeText(u);$('note').textContent=`Link for ${card.name} copied.`}catch(e){$('note').textContent=u}};
+/* ============ reply ============ */
+// Swaps the two sides of the card: the friend becomes the writer, and the letter flies back to where it came from.
+function replyCard(){const c={name:isReply()?card.from:writer(),from:card.name,lang:card.lang,msg:$('rmsg').value.trim()};
+ if(isReply()){c.city=card.src;if(card.ll0)c.ll=card.ll0;LK.forEach(k=>c[k]=card[k+'0']);if(card.two0){c.two=true;LK.forEach(k=>c[k+'2']=card[k+'3'])}}
+ else{c.g='to';c.city=origin()[0];c.src=card.city;if(card.ll)c.ll0=card.ll;LK.forEach(k=>c[k+'0']=card[k]);if(card.two){c.two0=true;LK.forEach(k=>c[k+'3']=card[k+'2'])}}
+ return c}
+const rwords=()=>{const n=isReply()?card.from:writer();$('rlab').textContent=L(`Write back to ${n}`,`回信給${n}`);$('rsend').textContent=navigator.share&&solo?L('Send the link','傳送連結'):L('Copy the link','複製連結');$('rsee').textContent=before?L('Back to my letter','回到我的信'):L('See it first','先看看');$('rnote').textContent=''};
+$('reply').onclick=()=>{$('back').hidden=false;$('reply').hidden=true;rwords();if(!$('back').hidden)$('rmsg').focus()};
+$('rmsg').oninput=()=>$('rnote').textContent='';
+const needWords=()=>{if($('rmsg').value.trim())return false;$('rnote').textContent=L('Write a few words first.','先寫幾句話吧。');$('rmsg').focus();return true};
+$('rsee').onclick=()=>{if(before){card=before;before=null}else{if(needWords())return;const c=replyCard();before=card;card={...SAMPLES[0],...c}}audio();buildAll();go(before?1:4);$('unsee').hidden=!before};
+$('unsee').onclick=()=>{card=before||card;before=null;$('unsee').hidden=true;buildAll();go(4);$('back').hidden=false;$('reply').hidden=true;rwords()};
+$('rsend').onclick=async()=>{if(needWords())return;if(!solo){$('rnote').textContent=L('Reply links work on the live site. Here you can preview it.','回信連結在正式網站上才能使用，這裡可以先預覽。');return}
+ const c=before?null:replyCard();if(!c)return;const url=location.origin+location.pathname+'?v=2#c='+enc(c);
+ if(navigator.share)try{await navigator.share({url});return}catch(e){if(e.name=='AbortError')return}
+ try{await navigator.clipboard.writeText(url);$('rnote').textContent=L(`Copied. Now paste it in a message to ${c.name}.`,`已複製，貼到訊息裡傳給${c.name}吧。`)}catch(e){$('rnote').textContent=url}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{const c={...card};FI.forEach(k=>c[k]=$(k).value);CH.forEach(k=>c[k]=$(k).checked);return{card:c}});
 fill();
 const boot=async d=>{if(d?.card){card={...SAMPLES[0],...d.card};fill();if(!card.name)card.name='Friend'}

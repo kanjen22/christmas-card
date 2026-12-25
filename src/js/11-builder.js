@@ -1,0 +1,19 @@
+/* ============ builder ============ */
+const LK=['who','age','hair','skin','beard','eye','spec'],XK=['g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
+const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
+const rules=()=>{for(const n of['','2'])$('beard'+n).disabled=$('age'+n).value=='kid';$('second').hidden=!$('two').checked};
+for(const[l,f]of[['United States',c=>/[ul]/.test(c[4])||c[0]=='Honolulu, HI'],['Worldwide',c=>!/[ul]/.test(c[4])&&c[0]!='Honolulu, HI']]){const g=document.createElement('optgroup');g.label=l;CITIES.filter(f).forEach(c=>g.append(new Option(c[0],c[0])));$('city').append(g)}
+const fill=()=>{FI.forEach(k=>$(k).value=card[k]);CH.forEach(k=>$(k).checked=!!card[k]);rules()},read=()=>{FI.forEach(k=>card[k]=$(k).value.trim());CH.forEach(k=>card[k]=$(k).checked);card.name=card.name||'Friend';card.from=card.from||'Kevin'};
+SAMPLES.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=`${s.name}, ${s.city.split(',')[0]}`;b.onclick=()=>{card={...s};fill();play()};$('pre').append(b)});
+function play(){before=null;$('unsee').hidden=true;audio();if(ready)buildAll();go(1);document.querySelector('.game').scrollIntoView({behavior:'smooth',block:'start'})}
+for(const k of['age','age2','two'])$(k).addEventListener('change',rules);
+$('f').onsubmit=e=>{e.preventDefault();for(const k of XK)delete card[k];read();play()};
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+// A friend's card lives entirely in the link after "#c=", so nothing about them is stored on the site.
+if(location.hash.startsWith('#c='))try{const d=dec(location.hash.slice(3));for(const k of[...FI,...CH,...XK])if(k in d)card[k]=/^spec|^two/.test(k)?!!d[k]:String(d[k]).slice(0,600);for(const n of['','2',...('who0'in d?['0']:[]),...(d.two0?['3']:[])]){if(!SK[+card['skin'+n]])card['skin'+n]='0';if(!HR[card['hair'+n]])card['hair'+n]='black'}document.body.classList.add('card')}catch(e){}
+// Pasting another friend's link into the same tab only changes the part after #, so load that card.
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#c='))location.reload()});
+const solo=window.top===window;$('copy').hidden=!solo;
+// a one-person link leaves the second person out, to stay short
+const slim=c=>Object.fromEntries(Object.entries(c).filter(([k])=>c.two||!/2$|^two$/.test(k)));
+$('copy').onclick=async()=>{read();const u=location.href.split('#')[0]+'#c='+enc(slim(card));try{await navigator.clipboard.writeText(u);$('note').textContent=`Link for ${card.name} copied.`}catch(e){$('note').textContent=u}};
