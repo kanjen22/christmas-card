@@ -36,6 +36,7 @@ function person(g,x,y,o){
  R(c,-1,hy+3,3,2,hr);R(c,4,hy+3,2,1,hr);if(!f)R(c,2,hy-6,5,2,hr);
  if(f&&old)disc(c,-7,hy-6,4,hr);if(f&&kid){R(c,-12,hy-1,4,4,'#d8433b');R(c,-13,hy+3,5,9,hr)}
  if(f&&!old){R(c,-10,hy+4,5,kid?10:20,hr);R(c,-9,hy+6,1,8,hh)}}
+ if(o.hat=='cap'){const k='#2b4a78',d='#1c3354',l='#4a70a6';R(c,-9,hy-3,18,5,k);R(c,-8,hy-5,16,2,k);R(c,-6,hy-7,13,2,k);R(c,-9,hy-3,3,5,d);R(c,-5,hy-6,8,1,l);R(c,1,hy-5,1,7,d);R(c,-1,hy-8,3,1,l);R(c,-9,hy+1,18,1,d);R(c,5,hy+1,10,2,d);R(c,5,hy,9,1,l)}
  R(c,-4,hy+7,3,4,sk);R(c,-3,hy+8,1,2,skd);
  const bl=((o.t||0)+(f?1.3:0))%3.4<.12;
  if(o.spec){for(const a of[-2,4]){R(c,a+1,hy+4,4,7,'#4a3140');R(c,a,hy+5,6,5,'#4a3140');R(c,a+1,hy+5,4,5,'#eef8fc')}R(c,-5,hy+6,3,1,'#4a3140')}
@@ -57,7 +58,7 @@ function person(g,x,y,o){
 const ME={who:'m',age:'young',hair:'black',skin:0,spec:true,top:'#2f7d5b',topD:'#1f5b45'};
 // Each friend keeps the same outfit every time, picked from their name and city, so nobody needs a new link for it.
 const TOPS=[['#d8433b','#a52e33'],['#3f7fb5','#2c5d8a'],['#d99a2b','#ad7419'],['#8a4a7d','#65345c'],['#d9693b','#ab4c27'],['#3d8f96','#2a6b72'],['#9c3f4f','#742b3a']],PANTS=['#43506b','#4a4038','#3d4a3f','#5a4650'];
-const look=n=>({who:card['who'+n],age:card['age'+n],hair:card['hair'+n],skin:+card['skin'+n]||0,beard:card['beard'+n],style:card['style'+n],bc:card['bc'+n],eye:card['eye'+n],spec:card['spec'+n]});
+const look=n=>({who:card['who'+n],age:card['age'+n],hair:card['hair'+n],skin:+card['skin'+n]||0,beard:card['beard'+n],style:card['style'+n],hat:card['hat'+n],bc:card['bc'+n],eye:card['eye'+n],spec:card['spec'+n]});
 const outfit=(who,city,n)=>{let h=7;for(const c of who+city)h=(h*31+c.codePointAt(0))%9973;h+=n=='2'||n=='3'?3:0;const[top,topD]=TOPS[h%7],age=card['age'+n];return{top,topD,pants:PANTS[h%4],pat:h%3,tall:h%5-2,wear:age=='mid'?'cardigan':age=='senior'?'scarf':'',scarf:TOPS[(h+3)%7][0]}};
 // card.g=='to' marks a reply: the friend writes, and the sender's own character receives it
 const isReply=()=>card.g=='to';

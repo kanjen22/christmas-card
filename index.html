@@ -67,6 +67,7 @@ textarea{resize:vertical;line-height:1.5}
 <label>Age<select id="age"><option value="kid">Kid</option><option value="young">Young adult</option><option value="mid">Middle-aged</option><option value="senior">Senior</option></select></label>
 <label>Hair<select id="hair"><option value="black">Black</option><option value="brown">Brown</option><option value="blonde">Blonde</option><option value="red">Red</option><option value="grey">Grey</option><option value="bald">Bald</option></select></label>
 <label>Facial hair<select id="beard"><option value="none">None</option><option value="mustache">Mustache</option><option value="goatee">Goatee</option><option value="beard">Full beard</option></select></label>
+<label>Hat<select id="hat"><option value="none">None</option><option value="cap">Cap</option></select></label>
 <label>Eye color<select id="eye"><option value="dark">Dark brown</option><option value="brown">Brown</option><option value="hazel">Hazel</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option></select></label>
 <label>Skin tone<select id="skin"><option value="0">Fair</option><option value="1">Light</option><option value="2">Tan</option><option value="3">Deep</option></select></label>
 <label>Pet<select id="pet"><option value="none">None</option><option value="dog">Dog</option><option value="hound">Spotted hound</option><option value="cat">Cat</option></select></label>
@@ -82,6 +83,7 @@ textarea{resize:vertical;line-height:1.5}
 <label>Age<select id="age2"><option value="kid">Kid</option><option value="young">Young adult</option><option value="mid">Middle-aged</option><option value="senior">Senior</option></select></label>
 <label>Hair<select id="hair2"><option value="black">Black</option><option value="brown">Brown</option><option value="blonde">Blonde</option><option value="red">Red</option><option value="grey">Grey</option><option value="bald">Bald</option></select></label>
 <label>Facial hair<select id="beard2"><option value="none">None</option><option value="mustache">Mustache</option><option value="goatee">Goatee</option><option value="beard">Full beard</option></select></label>
+<label>Hat<select id="hat2"><option value="none">None</option><option value="cap">Cap</option></select></label>
 <label>Eye color<select id="eye2"><option value="dark">Dark brown</option><option value="brown">Brown</option><option value="hazel">Hazel</option><option value="green">Green</option><option value="blue">Blue</option><option value="grey">Grey</option></select></label>
 <label>Skin tone<select id="skin2"><option value="0">Fair</option><option value="1">Light</option><option value="2">Tan</option><option value="3">Deep</option></select></label>
 <label class="chk"><input type="checkbox" id="spec2"> Wears glasses</label>
@@ -106,7 +108,7 @@ const CITIES=[
 ['Vancouver, Canada',49.28,-123.12,'','s'],['Toronto, Canada',43.65,-79.38,'','s'],['London, UK',51.51,-.13,'ben','d'],['Paris, France',48.86,2.35,'eiffel','d'],['Amsterdam, Netherlands',52.37,4.9,'','d'],['Berlin, Germany',52.52,13.4,'','ds'],['Sydney, Australia',-33.87,151.21,'','d'],['Melbourne, Australia',-37.81,144.96,'','d']];
 const HOME=CITIES[0], NEAR=CITIES[1]; // letters leave from Seattle, or from Bothell when the friend is close by
 const MSG="Another year, another letter sent the slow way. I hope tonight is warm, the food is good, and someone saved you the best seat by the tree. Thank you for being my friend. See you soon!";
-const SECOND={house:'town',pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
+const SECOND={hat:'none',hat2:'none',house:'town',pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
 const SAMPLES=[
 {name:'Mei',city:'Taipei, Taiwan',who:'f',age:'young',hair:'black',skin:'0',beard:'none',eye:'dark',spec:false,from:'Kevin',lang:'en',spot:'home',msg:MSG},
 {name:'Alex',city:'New York, NY',who:'m',age:'mid',hair:'brown',skin:'2',beard:'beard',eye:'brown',spec:true,from:'Kevin',lang:'en',spot:'home',msg:MSG},
@@ -177,6 +179,7 @@ function person(g,x,y,o){
  R(c,-1,hy+3,3,2,hr);R(c,4,hy+3,2,1,hr);if(!f)R(c,2,hy-6,5,2,hr);
  if(f&&old)disc(c,-7,hy-6,4,hr);if(f&&kid){R(c,-12,hy-1,4,4,'#d8433b');R(c,-13,hy+3,5,9,hr)}
  if(f&&!old){R(c,-10,hy+4,5,kid?10:20,hr);R(c,-9,hy+6,1,8,hh)}}
+ if(o.hat=='cap'){const k='#2b4a78',d='#1c3354',l='#4a70a6';R(c,-9,hy-3,18,5,k);R(c,-8,hy-5,16,2,k);R(c,-6,hy-7,13,2,k);R(c,-9,hy-3,3,5,d);R(c,-5,hy-6,8,1,l);R(c,1,hy-5,1,7,d);R(c,-1,hy-8,3,1,l);R(c,-9,hy+1,18,1,d);R(c,5,hy+1,10,2,d);R(c,5,hy,9,1,l)}
  R(c,-4,hy+7,3,4,sk);R(c,-3,hy+8,1,2,skd);
  const bl=((o.t||0)+(f?1.3:0))%3.4<.12;
  if(o.spec){for(const a of[-2,4]){R(c,a+1,hy+4,4,7,'#4a3140');R(c,a,hy+5,6,5,'#4a3140');R(c,a+1,hy+5,4,5,'#eef8fc')}R(c,-5,hy+6,3,1,'#4a3140')}
@@ -198,7 +201,7 @@ function person(g,x,y,o){
 const ME={who:'m',age:'young',hair:'black',skin:0,spec:true,top:'#2f7d5b',topD:'#1f5b45'};
 // Each friend keeps the same outfit every time, picked from their name and city, so nobody needs a new link for it.
 const TOPS=[['#d8433b','#a52e33'],['#3f7fb5','#2c5d8a'],['#d99a2b','#ad7419'],['#8a4a7d','#65345c'],['#d9693b','#ab4c27'],['#3d8f96','#2a6b72'],['#9c3f4f','#742b3a']],PANTS=['#43506b','#4a4038','#3d4a3f','#5a4650'];
-const look=n=>({who:card['who'+n],age:card['age'+n],hair:card['hair'+n],skin:+card['skin'+n]||0,beard:card['beard'+n],style:card['style'+n],bc:card['bc'+n],eye:card['eye'+n],spec:card['spec'+n]});
+const look=n=>({who:card['who'+n],age:card['age'+n],hair:card['hair'+n],skin:+card['skin'+n]||0,beard:card['beard'+n],style:card['style'+n],hat:card['hat'+n],bc:card['bc'+n],eye:card['eye'+n],spec:card['spec'+n]});
 const outfit=(who,city,n)=>{let h=7;for(const c of who+city)h=(h*31+c.codePointAt(0))%9973;h+=n=='2'||n=='3'?3:0;const[top,topD]=TOPS[h%7],age=card['age'+n];return{top,topD,pants:PANTS[h%4],pat:h%3,tall:h%5-2,wear:age=='mid'?'cardigan':age=='senior'?'scarf':'',scarf:TOPS[(h+3)%7][0]}};
 // card.g=='to' marks a reply: the friend writes, and the sender's own character receives it
 const isReply=()=>card.g=='to';
@@ -619,8 +622,8 @@ $('snd').onclick=()=>{if(!ac){audio();music(hol()?(sc==4?'j':'a'):sc==4?'w':'s')
 $('cv').onclick=e=>{if(sc!=4)return;const r=$('cv').getBoundingClientRect();lan.push({x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,t:st})};
 
 /* ============ builder ============ */
-const LK=['who','age','hair','skin','beard','eye','spec','style','bc'],XK=['style','bc','hol','team','g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
-const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','house','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
+const LK=['who','age','hair','skin','beard','eye','spec','style','bc','hat'],XK=['style','bc','hol','team','g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
+const FI=['name','city','who','age','hair','skin','beard','hat','eye','from','lang','spot','pet','hobby','house','msg','who2','age2','hair2','skin2','beard2','hat2','eye2'],CH=['spec','two','spec2'];
 const rules=()=>{for(const n of['','2'])$('beard'+n).disabled=$('age'+n).value=='kid';$('second').hidden=!$('two').checked};
 for(const[l,f]of[['United States',c=>/[ul]/.test(c[4])||c[0]=='Honolulu, HI'],['Worldwide',c=>!/[ul]/.test(c[4])&&c[0]!='Honolulu, HI']]){const g=document.createElement('optgroup');g.label=l;CITIES.filter(f).forEach(c=>g.append(new Option(c[0],c[0])));$('city').append(g)}
 const fill=()=>{FI.forEach(k=>$(k).value=card[k]);CH.forEach(k=>$(k).checked=!!card[k]);rules()},read=()=>{FI.forEach(k=>card[k]=$(k).value.trim());CH.forEach(k=>card[k]=$(k).checked);card.name=card.name||'Friend';card.from=card.from||'Kevin'};
