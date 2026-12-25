@@ -6,9 +6,17 @@ function tree(g,cx,base,h,t,lit=1,snow=0){const n=h>70?5:4,mh=h*.36,bh=h*.9;R(g,
  let k=0;for(let r=1;r<=n*2;r++){const y0=bh*r/(n*2+.6),q=half(y0)*.86,m=Math.max(2,Math.floor(q/4.2));for(let i=0;i<=m;i++){k++;const f=i/m*2-1,x=cx+f*q+(hash(k)-.5)*3,y=base-h+y0-f*f*3+3;if(1-y0/bh>lit*1.05)continue;const on=(k+Math.floor(t*1.8))%3;const c=LC[k%5];R(g,x,y,2,2,on?c:'#8c6b4a');if(on==1){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.28;R(g,x-1,y-1,4,4,c);R(g,x-2,y,6,2,c);R(g,x,y-2,2,6,c);g.restore()}}}
  const sy=base-h-2,s=h>90?2:1;if(lit>=1){glow(g,cx,sy,h*.13+Math.sin(t*3)*1.5,'#ffd166',.1)}const sc=lit>=1?'#ffe28a':'#9a7f4e';R(g,cx-s,sy-4*s,2*s,8*s,sc);R(g,cx-4*s,sy-s,8*s,2*s,sc);R(g,cx-2*s,sy-2*s,4*s,4*s,lit>=1?'#fff7d6':sc)}
 function gift(g,x,y,w,h,a,b){R(g,x,y-h,w,h,a);R(g,x+w-2,y-h,2,h,'#0003');R(g,x+w/2-1,y-h,3,h,b);R(g,x-1,y-h,w+2,3,b);R(g,x+w/2-4,y-h-3,3,3,b);R(g,x+w/2+2,y-h-3,3,3,b)}
-function pet(g,k,x,y,t,walk){if(k!='dog'&&k!='cat')return;const[c,q]=petC;q.clearRect(0,0,48,40);q.save();q.translate(26,34);const dog=k=='dog',a=dog?'#c98a4b':'#8d93a3',b=dog?'#9c6433':'#666c7d',w=walk?Math.sin(walk*14)*2:0,tl=Math.sin(t*(dog?12:3))*2;
- for(const[u,s]of[[-6,1],[-3,-1],[4,-1],[7,1]])R(q,u+w*s,-5,2,5,b);R(q,-7,-11,16,7,a);R(q,-7,-5,16,1,b);
- if(dog){line(q,9,-10,12,-14+tl,2,a);R(q,-14,-18,9,8,a);R(q,-17,-14,4,4,'#e8c79a');R(q,-17,-14,2,1,'#1b1420');R(q,-7,-18,3,7,b);R(q,-12,-15,1,2,'#1b1420');R(q,-9,-11,4,2,'#d8433b')}
+function pet(g,k,x,y,t,walk){if(!['dog','cat','hound'].includes(k))return;const[c,q]=petC;q.clearRect(0,0,48,40);q.save();q.translate(26,34);const dog=k=='dog',a=dog?'#c98a4b':'#8d93a3',b=dog?'#9c6433':'#666c7d',w=walk?Math.sin(walk*14)*2:0,tl=Math.sin(t*(dog?12:3))*2;
+
+ if(k=='hound'){const wh='#fbf6ec',sd='#dccfbb',rd='#a9532d',rs='#7f3a1e',fr='#c98a66',tg=Math.sin(t*9)*2;
+  for(const[u,s,c]of[[-6,-1,sd],[7,-1,sd],[-3,1,wh],[10,1,wh]]){R(q,u+w*s,-8,2,8,c);R(q,u+w*s,-5,1,1,fr);R(q,u+w*s+1,-3,1,1,fr)}
+  line(q,12,-14,16,-20+tg,2,wh);R(q,15,-22+tg,2,2,rd);
+  R(q,-7,-15,20,7,wh);R(q,-7,-9,20,1,sd);R(q,-7,-9,6,2,wh);R(q,2,-15,8,4,rd);R(q,3,-11,5,1,rd);R(q,-4,-11,1,1,fr);R(q,-1,-13,1,1,fr);R(q,11,-11,1,1,fr);
+  R(q,-10,-18,6,6,wh);R(q,-10,-12,5,2,'#2f7d8c');
+  R(q,-15,-23,10,8,wh);R(q,-20,-19,6,4,wh);R(q,-20,-16,6,1,sd);R(q,-21,-19,2,2,'#1b1420');R(q,-10,-23,5,3,rd);R(q,-13,-20,1,2,'#1b1420');R(q,-17,-18,1,1,fr);R(q,-15,-17,1,1,fr);R(q,-16,-16,1,1,fr);R(q,-14,-22,1,1,fr);
+  R(q,-9,-22,5,5,rd);R(q,-9,-17,4,5,rd);R(q,-8,-12,2,1,rd);R(q,-5,-21,1,8,rs)}
+ else for(const[u,s]of[[-6,1],[-3,-1],[4,-1],[7,1]])R(q,u+w*s,-5,2,5,b);if(k!='hound'){R(q,-7,-11,16,7,a);R(q,-7,-5,16,1,b)}
+ if(k=='hound');else if(dog){line(q,9,-10,12,-14+tl,2,a);R(q,-14,-18,9,8,a);R(q,-17,-14,4,4,'#e8c79a');R(q,-17,-14,2,1,'#1b1420');R(q,-7,-18,3,7,b);R(q,-12,-15,1,2,'#1b1420');R(q,-9,-11,4,2,'#d8433b')}
  else{line(q,9,-10,13,-15,2,a);line(q,13,-15,12+tl*.5,-19,2,a);R(q,-14,-18,9,8,a);R(q,-14,-21,2,3,a);R(q,-8,-21,2,3,a);R(q,-12,-15,1,2,'#7dff9a');R(q,-9,-15,1,2,'#7dff9a');R(q,-12,-12,3,1,'#f3a6a0');R(q,-9,-11,4,2,'#d8433b')}
  q.restore();const ol=outline(c,'#1b1420');for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(ol,Math.round(x)-26+u,Math.round(y)-34+v);g.drawImage(c,Math.round(x)-26,Math.round(y)-34)}
 const petC=mk(48,40);
