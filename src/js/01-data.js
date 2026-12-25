@@ -11,7 +11,7 @@ const CITIES=[
 ['Vancouver, Canada',49.28,-123.12,'','s'],['Toronto, Canada',43.65,-79.38,'','s'],['London, UK',51.51,-.13,'ben','d'],['Paris, France',48.86,2.35,'eiffel','d'],['Amsterdam, Netherlands',52.37,4.9,'','d'],['Berlin, Germany',52.52,13.4,'','ds'],['Sydney, Australia',-33.87,151.21,'','d'],['Melbourne, Australia',-37.81,144.96,'','d']];
 const HOME=CITIES[0], NEAR=CITIES[1]; // letters leave from Seattle, or from Bothell when the friend is close by
 const MSG="Another year, another letter sent the slow way. I hope tonight is warm, the food is good, and someone saved you the best seat by the tree. Thank you for being my friend. See you soon!";
-const SECOND={pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
+const SECOND={house:'town',pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
 const SAMPLES=[
 {name:'Mei',city:'Taipei, Taiwan',who:'f',age:'young',hair:'black',skin:'0',beard:'none',eye:'dark',spec:false,from:'Kevin',lang:'en',spot:'home',msg:MSG},
 {name:'Alex',city:'New York, NY',who:'m',age:'mid',hair:'brown',skin:'2',beard:'beard',eye:'brown',spec:true,from:'Kevin',lang:'en',spot:'home',msg:MSG},

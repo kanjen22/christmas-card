@@ -71,6 +71,7 @@ textarea{resize:vertical;line-height:1.5}
 <label>Skin tone<select id="skin"><option value="0">Fair</option><option value="1">Light</option><option value="2">Tan</option><option value="3">Deep</option></select></label>
 <label>Pet<select id="pet"><option value="none">None</option><option value="dog">Dog</option><option value="hound">Spotted hound</option><option value="cat">Cat</option></select></label>
 <label>In their room<select id="hobby"><option value="none">Armchair</option><option value="piano">Piano</option><option value="guitar">Guitar</option><option value="paint">Easel</option><option value="bike">Bike</option><option value="game">Video games</option><option value="plants">Lots of plants</option></select></label>
+<label>Their place<select id="house"><option value="town">In town</option><option value="cabin">Log cabin in the woods</option></select></label>
 <label>Gets the letter<select id="spot"><option value="home">At home</option><option value="airport">At the airport</option></select></label>
 <label>Captions<select id="lang"><option value="en">English</option><option value="zh">繁體中文</option></select></label>
 <label>Signed by<input id="from" maxlength="24" autocomplete="off"></label>
@@ -105,7 +106,7 @@ const CITIES=[
 ['Vancouver, Canada',49.28,-123.12,'','s'],['Toronto, Canada',43.65,-79.38,'','s'],['London, UK',51.51,-.13,'ben','d'],['Paris, France',48.86,2.35,'eiffel','d'],['Amsterdam, Netherlands',52.37,4.9,'','d'],['Berlin, Germany',52.52,13.4,'','ds'],['Sydney, Australia',-33.87,151.21,'','d'],['Melbourne, Australia',-37.81,144.96,'','d']];
 const HOME=CITIES[0], NEAR=CITIES[1]; // letters leave from Seattle, or from Bothell when the friend is close by
 const MSG="Another year, another letter sent the slow way. I hope tonight is warm, the food is good, and someone saved you the best seat by the tree. Thank you for being my friend. See you soon!";
-const SECOND={pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
+const SECOND={house:'town',pet:'none',hobby:'none',two:false,who2:'m',age2:'mid',hair2:'black',skin2:'0',beard2:'none',eye2:'dark',spec2:false};
 const SAMPLES=[
 {name:'Mei',city:'Taipei, Taiwan',who:'f',age:'young',hair:'black',skin:'0',beard:'none',eye:'dark',spec:false,from:'Kevin',lang:'en',spot:'home',msg:MSG},
 {name:'Alex',city:'New York, NY',who:'m',age:'mid',hair:'brown',skin:'2',beard:'beard',eye:'brown',spec:true,from:'Kevin',lang:'en',spot:'home',msg:MSG},
@@ -209,6 +210,15 @@ function landmark(g,k,x,b,h,day){
  if(k=='gate'){for(const q of[-1,1]){const X=x+q*h*.55;R(g,X-3,b-h*.85,2,h*.85,'#e0523c');R(g,X+2,b-h*.85,2,h*.85,'#b23a30');for(let i=0;i<4;i++)R(g,X-3,b-h*.82+i*h*.16,7,2,'#e0523c')}R(g,x-h*1.5,b-h*.25,h*3,3,'#e0523c');for(let i=-h*1.4;i<h*1.4;i++){const a=i/(h*.55),q=Math.abs(a)<=1?.3+.55*a*a:.85-.6*Math.min(1,(Math.abs(a)-1)*.8);R(g,x+i,b-h*q,1,1,'#e0523c');if(Math.round(i)%5==0)R(g,x+i,b-h*q,1,h*(q-.25),'#b23a3088')}}
  if(k=='liberty'){const c='#7cc4ae',e='#4f9a8f';R(g,x-h*.14,b-h*.3,h*.28,h*.3,'#a08c72');R(g,x-h*.1,b-h*.4,h*.2,h*.1,'#c2ad90');for(let y=0;y<h*.36;y++){const w=h*(.045+.05*y/(h*.36));R(g,x-w,b-h*.76+y,w*2,1,c);R(g,x+w*.2,b-h*.76+y,w*.8,1,e)}disc(g,x,b-h*.8,Math.max(2,Math.round(h*.045)),c);for(let i=-2;i<3;i++)R(g,x+i*2,b-h*.89+Math.abs(i),1,3,c);line(g,x-3,b-h*.72,x-h*.1,b-h*.92,2,c);R(g,x-h*.1-2,b-h*.99,4,4,lit);R(g,x+2,b-h*.68,4,6,e)}
  if(k=='palm')for(const[q,s]of[[-.5,1],[.1,.75],[.62,.9]]){const X=x+q*h,q2=h*s;for(let y=0;y<q2;y++)R(g,X+Math.sin(y/q2*2)*4,b-y,2,1,y%4?'#7a5138':'#9c6d4a');const tx=X+Math.sin(2)*4,ty=b-q2;for(let a=0;a<7;a++){const an=PI+a*PI/6;for(let r=0;r<q2*.3;r++)R(g,tx+Math.cos(an)*r,ty+Math.sin(an)*r*.6+r*r/(q2*.3)*.45,2,2,a%2?'#2f7d5b':'#3f9a6b')}}}
+function pine(g,x,b,h,a,c,snow){R(g,x-1,b-h*.12,2,h*.12,'#4a3022');for(let j=0;j<h*.9;j++){const p=(j/(h*.9)*5)%1,q=(j/(h*.9)*.62+p*.3)*h*.27;R(g,x-q,b-h+j,q*2+1,1,p>.8&&snow?'#dcebf3':a);R(g,x+q*.2,b-h+j,q*.8+1,1,p>.8&&snow?'#b4cddc':c)}}
+// what a cabin window looks out on: snowy peaks, a moon and layers of evergreens
+function forest(w,h,day){const[c,g]=mk(w,h);dither(g,0,0,w,h,day?['#5fa8d8','#8fc6e4','#e6f1f5']:['#0f1f45','#1b3a68','#3b6888','#7fa3b5']);
+ if(!day)for(let i=0;i<34;i++)R(g,hash(i)*w,hash(i+99)*h*.5,1,1,i%3?'#cfe3f2':'#ffffff');disc(g,w*.2,h*.2,6,'#fff3dc');if(!day){disc(g,w*.2+3,h*.2-2,5,'#14294f')}
+ for(let x=0;x<w;x++){const y=h*.3+Math.abs(((x*1.3+14)%46)-23)*.95+Math.sin(x*.5)*1.5;R(g,x,y,1,h,'#4a6f8c');R(g,x,y,1,9+hash(x)*6,'#e6f1f7');if((x*1.3+14)%46>23)R(g,x,y+2,1,7,'#a9c3d6')}
+ for(let i=0;i<17;i++)pine(g,i*7+hash(i)*4,h*.8,h*(.26+hash(i+4)*.14),'#2c5a63','#22474f',0);
+ for(let x=0;x<w;x++)R(g,x,h*.8+Math.sin(x*.07)*2,1,h,'#c3d9e6');
+ for(let i=0;i<9;i++)pine(g,i*14+hash(i+20)*6-2,h*.9,h*(.4+hash(i+24)*.16),'#1f6048','#174a3a',1);
+ for(let x=0;x<w;x++)R(g,x,h*.9+Math.sin(x*.09+2)*1.6,1,h,'#eaf4fa');for(const x of[-1,w*.86])pine(g,x+3,h*1.02,h*.72,'#2a7355','#1b5641',1);return c}
 function skyline(k,w,h,day,snow){const[c,g]=mk(w,h);
  dither(g,0,0,w,h,day?['#5fa8d8','#8fc6e4','#ffd9b0','#ffc59a']:['#0f1f45','#1b3a68','#2f5c86','#5a7fa0']);
  if(!day){for(let i=0;i<w*h/260;i++)R(g,hash(i)*w,hash(i+99)*h*.55,1,1,i%3?'#cfe3f2':'#ffffff')}else disc(g,w*.8,h*.3,Math.round(h*.07),'#fff3dc');
@@ -299,12 +309,17 @@ function buildAirport(){const[c,g]=mk(W,H);R(g,0,0,W,152,'#40566b');R(g,0,0,W,8,
 function airGlass(t){snowIn(B,AX,AY,AW,AH,t,80);if(t%1.4<.25){R(B,AX+153,AY+1,2,2,'#ff5a4f');glow(B,AX+154,AY+2,6,'#ff5a4f',.15)}if((t+.6)%1.4<.2)glow(B,AX+154,AY+44,5,'#ff5a4f',.2);
  for(const x of[72,145])R(B,AX+x,AY,3,AH,'#d9e2ea');B.globalAlpha=.1;for(let j=0;j<AH;j++)R(B,AX+20+(AH-j)*.4,AY+j,16,1,'#fff');B.globalAlpha=1}
 function buildAll(){const c=city();buildBedroom();const o=origin(),ol=isReply()?o[3]:'needle',os=!isReply()||o[4].includes('s');rooms.snow=os;rooms.home=skyline(ol,WW,WH,0,os);rooms.title=skyline(ol,W,H,0,os);
- const day=c[4].includes('d');rooms.dv=skyline(c[3],110,92,day,c[4].includes('s'));
+ const day=c[4].includes('d');const cabin=card.house=='cabin'&&!isReply();rooms.cabin=cabin;rooms.dv=cabin?forest(110,92,day):skyline(c[3],110,92,day,c[4].includes('s'));
  const[f,g]=roomBase(W,...(day?['#d7a25f','#dfac6b','#b9804a']:['#6b3f4e','#74475a','#573241']));
+
+ if(cabin){for(let y=7,k=0;y<148;y+=12,k++){R(g,0,y,W,12,'#9a6238');R(g,0,y,W,3,'#b87a48');R(g,0,y+9,W,2,'#7d4b2a');R(g,0,y+11,W,1,'#4a2c1a');for(let i=0;i<16;i++)R(g,hash(i+k*31)*W,y+4+hash(i*3+k)*4,10+hash(i+k)*16,1,'#8a5430');for(let i=0;i<3;i++){const x=hash(i*7+k*13)*W;R(g,x,y+5,4,2,'#6b3f22')}}
+  R(g,0,0,W,8,'#6b4130');R(g,0,7,W,2,'#4a2c1a');for(let x=10;x<W;x+=62){R(g,x,0,12,12,'#7d4b2a');R(g,x,0,3,12,'#9a6238')}R(g,0,147,W,4,'#5b3524')}
  for(let y=0;y<24;y++){const q=88*Math.sqrt(1-Math.pow((y-12)/12.5,2));R(g,170-q,168+y,q*2,1,y%6<2?'#fff3dc':'#2f7d8c')}
- R(g,246,60,56,3,'#8c5a3a');[['#5fa8d8',12],['#ffd166',15],['#d8433b',11],['#7dc49a',14],['#fff3dc',12]].forEach(([k,h],i)=>R(g,249+i*5,60-h,4,h,k));disc(g,288,54,5,'#2f8259');R(g,284,54,9,6,'#c9683f');
+ if(!cabin){R(g,246,60,56,3,'#8c5a3a');[['#5fa8d8',12],['#ffd166',15],['#d8433b',11],['#7dc49a',14],['#fff3dc',12]].forEach(([k,h],i)=>R(g,249+i*5,60-h,4,h,k));disc(g,288,54,5,'#2f8259');R(g,284,54,9,6,'#c9683f');}
  // armchair, or something they love
- if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
+ if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else if(cabin){ // wood stove and firewood
+  R(g,264,9,9,90,'#2a2a33');R(g,264,9,2,90,'#4a4a57');R(g,236,152,66,8,'#7b6a62');R(g,236,152,66,2,'#a39086');R(g,242,98,54,50,'#2f2f39');R(g,242,98,54,4,'#4d4d5b');R(g,239,95,60,4,'#1f1f27');R(g,249,108,40,28,'#120d14');R(g,246,105,46,3,'#4d4d5b');R(g,246,136,46,3,'#4d4d5b');R(g,246,148,5,6,'#1f1f27');R(g,287,148,5,6,'#1f1f27');R(g,279,88,10,7,'#5fa8d8');R(g,289,89,3,2,'#5fa8d8');R(g,281,86,6,2,'#3a6f9e');
+  for(let a=0;a<4;a++)for(let i=0;i<3-(a>>1);i++){disc(g,303+i*6+(a>>1)*3,162-a*6,3,'#8c5a3a');disc(g,303+i*6+(a>>1)*3,162-a*6,2,'#e0b484');R(g,303+i*6+(a>>1)*3,162-a*6,1,1,'#a8714a')}}else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
  rooms.fr=f;rooms.air=buildAirport();buildMap()}
 // every caption in both languages: L(english, chinese)
 const L=(en,zh)=>card.lang=='zh'?zh:en;
@@ -407,10 +422,10 @@ const arrive={dur:15,lines:()=>{const d=city()[4].includes('d');const air=card.s
  draw(t){const F=friend(),day=city()[4].includes('d'),zo=1+ease(seg(t,12.4,14.6))*1.6;
  const w=seg(t,3.2,5);const px=mix(232,168,w);
  B.save();if(zo>1)zoomAt(zo,(zo-1)/1.6,px+(card.two?6:-6),128)
- const air=card.spot=='airport';if(air){B.drawImage(rooms.air,0,0);airGlass(t)}else windowBox(B,FX,FY,110,92,rooms.dv,1,t,city()[4].includes('s'));
+ const air=card.spot=='airport';if(air){B.drawImage(rooms.air,0,0);airGlass(t)}else windowBox(B,FX,FY,110,92,rooms.dv,1,t,rooms.cabin||city()[4].includes('s'));
  const inn=ease(seg(t,.7,2.6));
  if(!air){B.save();B.beginPath();B.rect(0,0,FX,H);B.rect(FX+110,0,W,H);B.rect(FX,0,110,FY);B.rect(FX,FY+92,110,H);B.clip();B.drawImage(rooms.fr,0,0);B.restore();
- windowFrame(B,FX,FY,110,92,1,t)}
+ windowFrame(B,FX,FY,110,92,1,t);if(rooms.cabin&&(card.hobby||'none')=='none'){fire(B,254,135,30,24,t);glow(B,269,124,44+Math.sin(t*9)*2,'#ff8a3c',.06)}if(rooms.cabin)garland(B,FX-14,FY-13,138,t)}
  else{const z=zo,k=(zo-1)/1.6,fx=px+(card.two?6:-6),bx=x=>(x-fx)*z+mix(fx,W/2,k),by=y=>(y-128)*z+mix(128,H/2,k);text(L('DEPARTURES','出境航班'),bx(275),by(26.5),11*z,'#fff3dc',{c:1});for(let i=0;i<4;i++)text(L('DELAYED','延誤'),bx(293),by(36.5+i*9),9*z,'#ff8a3c',{c:1})}
  dove(B,mix(40,138,inn)+(inn<.35?0:0),mix(30,FY+85,inn)+(inn<1?Math.sin(t*6)*2:0),t,{mail:t<5.3,sit:inn>=1,s:mix(.5,1,inn)});
  tree(B,36,164,92,t+2);gift(B,14,170,16,12,'#ffd166','#d8433b');gift(B,48,172,14,15,'#2f8259','#fff3dc');
@@ -493,7 +508,7 @@ $('cv').onclick=e=>{if(sc!=4)return;const r=$('cv').getBoundingClientRect();lan.
 
 /* ============ builder ============ */
 const LK=['who','age','hair','skin','beard','eye','spec'],XK=['g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
-const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
+const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','house','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
 const rules=()=>{for(const n of['','2'])$('beard'+n).disabled=$('age'+n).value=='kid';$('second').hidden=!$('two').checked};
 for(const[l,f]of[['United States',c=>/[ul]/.test(c[4])||c[0]=='Honolulu, HI'],['Worldwide',c=>!/[ul]/.test(c[4])&&c[0]!='Honolulu, HI']]){const g=document.createElement('optgroup');g.label=l;CITIES.filter(f).forEach(c=>g.append(new Option(c[0],c[0])));$('city').append(g)}
 const fill=()=>{FI.forEach(k=>$(k).value=card[k]);CH.forEach(k=>$(k).checked=!!card[k]);rules()},read=()=>{FI.forEach(k=>card[k]=$(k).value.trim());CH.forEach(k=>card[k]=$(k).checked);card.name=card.name||'Friend';card.from=card.from||'Kevin'};

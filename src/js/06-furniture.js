@@ -78,12 +78,17 @@ function buildAirport(){const[c,g]=mk(W,H);R(g,0,0,W,152,'#40566b');R(g,0,0,W,8,
 function airGlass(t){snowIn(B,AX,AY,AW,AH,t,80);if(t%1.4<.25){R(B,AX+153,AY+1,2,2,'#ff5a4f');glow(B,AX+154,AY+2,6,'#ff5a4f',.15)}if((t+.6)%1.4<.2)glow(B,AX+154,AY+44,5,'#ff5a4f',.2);
  for(const x of[72,145])R(B,AX+x,AY,3,AH,'#d9e2ea');B.globalAlpha=.1;for(let j=0;j<AH;j++)R(B,AX+20+(AH-j)*.4,AY+j,16,1,'#fff');B.globalAlpha=1}
 function buildAll(){const c=city();buildBedroom();const o=origin(),ol=isReply()?o[3]:'needle',os=!isReply()||o[4].includes('s');rooms.snow=os;rooms.home=skyline(ol,WW,WH,0,os);rooms.title=skyline(ol,W,H,0,os);
- const day=c[4].includes('d');rooms.dv=skyline(c[3],110,92,day,c[4].includes('s'));
+ const day=c[4].includes('d');const cabin=card.house=='cabin'&&!isReply();rooms.cabin=cabin;rooms.dv=cabin?forest(110,92,day):skyline(c[3],110,92,day,c[4].includes('s'));
  const[f,g]=roomBase(W,...(day?['#d7a25f','#dfac6b','#b9804a']:['#6b3f4e','#74475a','#573241']));
+
+ if(cabin){for(let y=7,k=0;y<148;y+=12,k++){R(g,0,y,W,12,'#9a6238');R(g,0,y,W,3,'#b87a48');R(g,0,y+9,W,2,'#7d4b2a');R(g,0,y+11,W,1,'#4a2c1a');for(let i=0;i<16;i++)R(g,hash(i+k*31)*W,y+4+hash(i*3+k)*4,10+hash(i+k)*16,1,'#8a5430');for(let i=0;i<3;i++){const x=hash(i*7+k*13)*W;R(g,x,y+5,4,2,'#6b3f22')}}
+  R(g,0,0,W,8,'#6b4130');R(g,0,7,W,2,'#4a2c1a');for(let x=10;x<W;x+=62){R(g,x,0,12,12,'#7d4b2a');R(g,x,0,3,12,'#9a6238')}R(g,0,147,W,4,'#5b3524')}
  for(let y=0;y<24;y++){const q=88*Math.sqrt(1-Math.pow((y-12)/12.5,2));R(g,170-q,168+y,q*2,1,y%6<2?'#fff3dc':'#2f7d8c')}
- R(g,246,60,56,3,'#8c5a3a');[['#5fa8d8',12],['#ffd166',15],['#d8433b',11],['#7dc49a',14],['#fff3dc',12]].forEach(([k,h],i)=>R(g,249+i*5,60-h,4,h,k));disc(g,288,54,5,'#2f8259');R(g,284,54,9,6,'#c9683f');
+ if(!cabin){R(g,246,60,56,3,'#8c5a3a');[['#5fa8d8',12],['#ffd166',15],['#d8433b',11],['#7dc49a',14],['#fff3dc',12]].forEach(([k,h],i)=>R(g,249+i*5,60-h,4,h,k));disc(g,288,54,5,'#2f8259');R(g,284,54,9,6,'#c9683f');}
  // armchair, or something they love
- if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
+ if(card.hobby&&card.hobby!='none'&&!isReply())hobby(g,card.hobby);else if(cabin){ // wood stove and firewood
+  R(g,264,9,9,90,'#2a2a33');R(g,264,9,2,90,'#4a4a57');R(g,236,152,66,8,'#7b6a62');R(g,236,152,66,2,'#a39086');R(g,242,98,54,50,'#2f2f39');R(g,242,98,54,4,'#4d4d5b');R(g,239,95,60,4,'#1f1f27');R(g,249,108,40,28,'#120d14');R(g,246,105,46,3,'#4d4d5b');R(g,246,136,46,3,'#4d4d5b');R(g,246,148,5,6,'#1f1f27');R(g,287,148,5,6,'#1f1f27');R(g,279,88,10,7,'#5fa8d8');R(g,289,89,3,2,'#5fa8d8');R(g,281,86,6,2,'#3a6f9e');
+  for(let a=0;a<4;a++)for(let i=0;i<3-(a>>1);i++){disc(g,303+i*6+(a>>1)*3,162-a*6,3,'#8c5a3a');disc(g,303+i*6+(a>>1)*3,162-a*6,2,'#e0b484');R(g,303+i*6+(a>>1)*3,162-a*6,1,1,'#a8714a')}}else{R(g,240,104,52,46,'#2f5c86');R(g,244,100,44,8,'#3a6f9e');R(g,236,122,12,38,'#3a6f9e');R(g,284,122,12,38,'#26496c');R(g,246,136,40,12,'#4a86b8');R(g,240,160,5,5,'#4a2b22');R(g,287,160,5,5,'#4a2b22');}
  rooms.fr=f;rooms.air=buildAirport();buildMap()}
 // every caption in both languages: L(english, chinese)
 const L=(en,zh)=>card.lang=='zh'?zh:en;

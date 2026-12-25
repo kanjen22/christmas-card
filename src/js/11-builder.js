@@ -1,6 +1,6 @@
 /* ============ builder ============ */
 const LK=['who','age','hair','skin','beard','eye','spec'],XK=['g','src','ll','ll0','two0',...LK.map(k=>k+'0'),...LK.map(k=>k+'3')];
-const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
+const FI=['name','city','who','age','hair','skin','beard','eye','from','lang','spot','pet','hobby','house','msg','who2','age2','hair2','skin2','beard2','eye2'],CH=['spec','two','spec2'];
 const rules=()=>{for(const n of['','2'])$('beard'+n).disabled=$('age'+n).value=='kid';$('second').hidden=!$('two').checked};
 for(const[l,f]of[['United States',c=>/[ul]/.test(c[4])||c[0]=='Honolulu, HI'],['Worldwide',c=>!/[ul]/.test(c[4])&&c[0]!='Honolulu, HI']]){const g=document.createElement('optgroup');g.label=l;CITIES.filter(f).forEach(c=>g.append(new Option(c[0],c[0])));$('city').append(g)}
 const fill=()=>{FI.forEach(k=>$(k).value=card[k]);CH.forEach(k=>$(k).checked=!!card[k]);rules()},read=()=>{FI.forEach(k=>card[k]=$(k).value.trim());CH.forEach(k=>card[k]=$(k).checked);card.name=card.name||'Friend';card.from=card.from||'Kevin'};

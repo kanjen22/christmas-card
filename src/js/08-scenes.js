@@ -60,10 +60,10 @@ const arrive={dur:15,lines:()=>{const d=city()[4].includes('d');const air=card.s
  draw(t){const F=friend(),day=city()[4].includes('d'),zo=1+ease(seg(t,12.4,14.6))*1.6;
  const w=seg(t,3.2,5);const px=mix(232,168,w);
  B.save();if(zo>1)zoomAt(zo,(zo-1)/1.6,px+(card.two?6:-6),128)
- const air=card.spot=='airport';if(air){B.drawImage(rooms.air,0,0);airGlass(t)}else windowBox(B,FX,FY,110,92,rooms.dv,1,t,city()[4].includes('s'));
+ const air=card.spot=='airport';if(air){B.drawImage(rooms.air,0,0);airGlass(t)}else windowBox(B,FX,FY,110,92,rooms.dv,1,t,rooms.cabin||city()[4].includes('s'));
  const inn=ease(seg(t,.7,2.6));
  if(!air){B.save();B.beginPath();B.rect(0,0,FX,H);B.rect(FX+110,0,W,H);B.rect(FX,0,110,FY);B.rect(FX,FY+92,110,H);B.clip();B.drawImage(rooms.fr,0,0);B.restore();
- windowFrame(B,FX,FY,110,92,1,t)}
+ windowFrame(B,FX,FY,110,92,1,t);if(rooms.cabin&&(card.hobby||'none')=='none'){fire(B,254,135,30,24,t);glow(B,269,124,44+Math.sin(t*9)*2,'#ff8a3c',.06)}if(rooms.cabin)garland(B,FX-14,FY-13,138,t)}
  else{const z=zo,k=(zo-1)/1.6,fx=px+(card.two?6:-6),bx=x=>(x-fx)*z+mix(fx,W/2,k),by=y=>(y-128)*z+mix(128,H/2,k);text(L('DEPARTURES','出境航班'),bx(275),by(26.5),11*z,'#fff3dc',{c:1});for(let i=0;i<4;i++)text(L('DELAYED','延誤'),bx(293),by(36.5+i*9),9*z,'#ff8a3c',{c:1})}
  dove(B,mix(40,138,inn)+(inn<.35?0:0),mix(30,FY+85,inn)+(inn<1?Math.sin(t*6)*2:0),t,{mail:t<5.3,sit:inn>=1,s:mix(.5,1,inn)});
  tree(B,36,164,92,t+2);gift(B,14,170,16,12,'#ffd166','#d8433b');gift(B,48,172,14,15,'#2f8259','#fff3dc');

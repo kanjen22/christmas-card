@@ -23,7 +23,7 @@ It adapts to whoever it's for:
 ## Features
 
 - One or two recipients, with choices for age, hair, facial hair, eyes, skin tone and glasses
-- A pet, and a hobby in their room
+- A pet, a hobby in their room, and a home in town or a log cabin in the woods
 - US, world and Puget Sound maps, with the real distance flown
 - Landmarks outside the window for some cities, such as Taipei 101 and the Statue of Liberty
 - "Send a dove back", so a friend can reply with a card of their own

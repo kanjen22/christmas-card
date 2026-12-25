@@ -9,6 +9,15 @@ function landmark(g,k,x,b,h,day){
  if(k=='gate'){for(const q of[-1,1]){const X=x+q*h*.55;R(g,X-3,b-h*.85,2,h*.85,'#e0523c');R(g,X+2,b-h*.85,2,h*.85,'#b23a30');for(let i=0;i<4;i++)R(g,X-3,b-h*.82+i*h*.16,7,2,'#e0523c')}R(g,x-h*1.5,b-h*.25,h*3,3,'#e0523c');for(let i=-h*1.4;i<h*1.4;i++){const a=i/(h*.55),q=Math.abs(a)<=1?.3+.55*a*a:.85-.6*Math.min(1,(Math.abs(a)-1)*.8);R(g,x+i,b-h*q,1,1,'#e0523c');if(Math.round(i)%5==0)R(g,x+i,b-h*q,1,h*(q-.25),'#b23a3088')}}
  if(k=='liberty'){const c='#7cc4ae',e='#4f9a8f';R(g,x-h*.14,b-h*.3,h*.28,h*.3,'#a08c72');R(g,x-h*.1,b-h*.4,h*.2,h*.1,'#c2ad90');for(let y=0;y<h*.36;y++){const w=h*(.045+.05*y/(h*.36));R(g,x-w,b-h*.76+y,w*2,1,c);R(g,x+w*.2,b-h*.76+y,w*.8,1,e)}disc(g,x,b-h*.8,Math.max(2,Math.round(h*.045)),c);for(let i=-2;i<3;i++)R(g,x+i*2,b-h*.89+Math.abs(i),1,3,c);line(g,x-3,b-h*.72,x-h*.1,b-h*.92,2,c);R(g,x-h*.1-2,b-h*.99,4,4,lit);R(g,x+2,b-h*.68,4,6,e)}
  if(k=='palm')for(const[q,s]of[[-.5,1],[.1,.75],[.62,.9]]){const X=x+q*h,q2=h*s;for(let y=0;y<q2;y++)R(g,X+Math.sin(y/q2*2)*4,b-y,2,1,y%4?'#7a5138':'#9c6d4a');const tx=X+Math.sin(2)*4,ty=b-q2;for(let a=0;a<7;a++){const an=PI+a*PI/6;for(let r=0;r<q2*.3;r++)R(g,tx+Math.cos(an)*r,ty+Math.sin(an)*r*.6+r*r/(q2*.3)*.45,2,2,a%2?'#2f7d5b':'#3f9a6b')}}}
+function pine(g,x,b,h,a,c,snow){R(g,x-1,b-h*.12,2,h*.12,'#4a3022');for(let j=0;j<h*.9;j++){const p=(j/(h*.9)*5)%1,q=(j/(h*.9)*.62+p*.3)*h*.27;R(g,x-q,b-h+j,q*2+1,1,p>.8&&snow?'#dcebf3':a);R(g,x+q*.2,b-h+j,q*.8+1,1,p>.8&&snow?'#b4cddc':c)}}
+// what a cabin window looks out on: snowy peaks, a moon and layers of evergreens
+function forest(w,h,day){const[c,g]=mk(w,h);dither(g,0,0,w,h,day?['#5fa8d8','#8fc6e4','#e6f1f5']:['#0f1f45','#1b3a68','#3b6888','#7fa3b5']);
+ if(!day)for(let i=0;i<34;i++)R(g,hash(i)*w,hash(i+99)*h*.5,1,1,i%3?'#cfe3f2':'#ffffff');disc(g,w*.2,h*.2,6,'#fff3dc');if(!day){disc(g,w*.2+3,h*.2-2,5,'#14294f')}
+ for(let x=0;x<w;x++){const y=h*.3+Math.abs(((x*1.3+14)%46)-23)*.95+Math.sin(x*.5)*1.5;R(g,x,y,1,h,'#4a6f8c');R(g,x,y,1,9+hash(x)*6,'#e6f1f7');if((x*1.3+14)%46>23)R(g,x,y+2,1,7,'#a9c3d6')}
+ for(let i=0;i<17;i++)pine(g,i*7+hash(i)*4,h*.8,h*(.26+hash(i+4)*.14),'#2c5a63','#22474f',0);
+ for(let x=0;x<w;x++)R(g,x,h*.8+Math.sin(x*.07)*2,1,h,'#c3d9e6');
+ for(let i=0;i<9;i++)pine(g,i*14+hash(i+20)*6-2,h*.9,h*(.4+hash(i+24)*.16),'#1f6048','#174a3a',1);
+ for(let x=0;x<w;x++)R(g,x,h*.9+Math.sin(x*.09+2)*1.6,1,h,'#eaf4fa');for(const x of[-1,w*.86])pine(g,x+3,h*1.02,h*.72,'#2a7355','#1b5641',1);return c}
 function skyline(k,w,h,day,snow){const[c,g]=mk(w,h);
  dither(g,0,0,w,h,day?['#5fa8d8','#8fc6e4','#ffd9b0','#ffc59a']:['#0f1f45','#1b3a68','#2f5c86','#5a7fa0']);
  if(!day){for(let i=0;i<w*h/260;i++)R(g,hash(i)*w,hash(i+99)*h*.55,1,1,i%3?'#cfe3f2':'#ffffff')}else disc(g,w*.8,h*.3,Math.round(h*.07),'#fff3dc');
